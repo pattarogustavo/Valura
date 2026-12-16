@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 import * as SubscriptionRepo from '../repositories/subscription.repository';
+import i18n from '../i18n';
 import type { Subscription, SubscriptionStatus } from '../types';
 
 /**
@@ -124,7 +125,7 @@ export function willRenew(subscription: Subscription | null): boolean {
 
 export async function startPurchase(productId?: string): Promise<{ ok: boolean; error?: string }> {
   if (!configured) {
-    return { ok: false, error: 'Compras ainda não estão disponíveis nesta versão do app.' };
+    return { ok: false, error: i18n.t('subscriptionErrors.notConfigured') };
   }
   try {
     const offerings = await Purchases.getOfferings();
@@ -134,29 +135,29 @@ export async function startPurchase(productId?: string): Promise<{ ok: boolean; 
       : available[0];
 
     if (!pkg) {
-      return { ok: false, error: 'Nenhum plano disponível no momento. Tente novamente mais tarde.' };
+      return { ok: false, error: i18n.t('subscriptionErrors.noPlans') };
     }
 
     await Purchases.purchasePackage(pkg);
     return { ok: true };
   } catch (e: any) {
-    if (e?.userCancelled) return { ok: false, error: 'Compra cancelada.' };
-    return { ok: false, error: e?.message ?? 'Não foi possível concluir a compra.' };
+    if (e?.userCancelled) return { ok: false, error: i18n.t('subscriptionErrors.purchaseCancelled') };
+    return { ok: false, error: e?.message ?? i18n.t('subscriptionErrors.purchaseFailed') };
   }
 }
 
 export async function restorePurchases(): Promise<{ ok: boolean; error?: string }> {
   if (!configured) {
-    return { ok: false, error: 'Compras ainda não estão disponíveis nesta versão do app.' };
+    return { ok: false, error: i18n.t('subscriptionErrors.notConfigured') };
   }
   try {
     const customerInfo = await Purchases.restorePurchases();
     const hasEntitlement = !!customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
     if (!hasEntitlement) {
-      return { ok: false, error: 'Nenhuma compra anterior encontrada para esta conta.' };
+      return { ok: false, error: i18n.t('subscriptionErrors.noPreviousPurchase') };
     }
     return { ok: true };
   } catch (e: any) {
-    return { ok: false, error: e?.message ?? 'Não foi possível restaurar as compras.' };
+    return { ok: false, error: e?.message ?? i18n.t('subscriptionErrors.restoreFailed') };
   }
 }

@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { theme, MONTHS_SHORT } from '../theme';
+import { useTranslation } from 'react-i18next';
+import { theme, getMonthsShort } from '../theme';
 
 interface MonthSelectorProps {
   year: number;
@@ -24,6 +25,8 @@ function buildMonthList(monthsBack: number): { year: number; month: number }[] {
 }
 
 export function MonthSelector({ year, month, onChange, monthsBack = 24 }: MonthSelectorProps) {
+  useTranslation(); // re-render this component when the language changes
+  const monthsShort = getMonthsShort();
   const scrollRef = useRef<ScrollView>(null);
   const months = useRef(buildMonthList(monthsBack)).current;
 
@@ -58,7 +61,7 @@ export function MonthSelector({ year, month, onChange, monthsBack = 24 }: MonthS
             onPress={() => onChange(m.year, m.month)}
           >
             <Text style={[s.pillText, isSelected && s.pillTextSelected]}>
-              {MONTHS_SHORT[m.month]}/{String(m.year).slice(2)}
+              {monthsShort[m.month]}/{String(m.year).slice(2)}
             </Text>
           </TouchableOpacity>
         );

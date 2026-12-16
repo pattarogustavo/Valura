@@ -2,10 +2,11 @@ import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, TextInput, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import * as TxRepo from '../../../src/repositories/transaction.repository';
-import { theme, MONTHS_SHORT } from '../../../src/theme';
+import { theme, getMonthsShort } from '../../../src/theme';
 import { LineChart, LineChartPoint } from '../../../src/components/LineChart';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -55,7 +56,7 @@ function projectMonthly(
   for (let i = 1; i <= months; i++) {
     value = value * (1 + monthlyRate) + monthlyContribution;
     const d = new Date(base.getFullYear(), base.getMonth() + i, 1);
-    results.push({ label: `${MONTHS_SHORT[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, value });
+    results.push({ label: `${getMonthsShort()[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, value });
   }
   return results;
 }
@@ -83,6 +84,7 @@ function useInvestedSoFar(userId: string) {
 }
 
 export default function ProjecoesScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
@@ -149,8 +151,8 @@ export default function ProjecoesScreen() {
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.titleRow}>
           <View>
-            <Text style={s.title}>Projeções</Text>
-            <Text style={s.subtitle}>Simule a evolução do seu patrimônio</Text>
+            <Text style={s.title}>{t('projections.title')}</Text>
+            <Text style={s.subtitle}>{t('projections.subtitle')}</Text>
           </View>
           <TouchableOpacity style={s.eyeBtn} onPress={toggle}>
             {hidden
@@ -162,62 +164,62 @@ export default function ProjecoesScreen() {
 
       {final && (
         <View style={s.resultCard}>
-          <Text style={s.resultLabel}>Patrimônio estimado em {final.calendarYear}</Text>
+          <Text style={s.resultLabel}>{t('projections.estimatedWorthIn', { year: final.calendarYear })}</Text>
           <Text style={s.resultValue}>{formatAmount(final.value, 0)}</Text>
           <View style={s.resultRow}>
-            <Text style={s.resultSub}>Total aportado: {formatAmount(final.contributed, 0)}</Text>
+            <Text style={s.resultSub}>{t('projections.totalContributed', { value: formatAmount(final.contributed, 0) })}</Text>
             <Text style={[s.resultSub, { color: theme.income }]}>
-              Rendimento: {formatAmount(final.value - final.contributed, 0)}
+              {t('projections.returns', { value: formatAmount(final.value - final.contributed, 0) })}
             </Text>
           </View>
         </View>
       )}
 
       <View style={s.investedCard}>
-        <Text style={s.investedLabel}>VALOR INVESTIDO</Text>
+        <Text style={s.investedLabel}>{t('projections.investedValue')}</Text>
         {investedSoFar === null ? (
           <ActivityIndicator size="small" color={theme.gold} style={{ marginTop: 6 }} />
         ) : (
           <>
             <Text style={s.investedValue}>{formatAmount(investedSoFar, 0)}</Text>
             <Text style={s.investedHint}>
-              Soma de todas as transações na categoria Investimento.
+              {t('projections.investedHint')}
             </Text>
           </>
         )}
       </View>
 
       <View style={s.formCard}>
-        <Field label="Patrimônio inicial (CHF)" value={initialPatrimony} onChangeText={setInitialPatrimony} />
-        <Field label="Aporte mensal (CHF)" value={monthlyContribution} onChangeText={setMonthlyContribution} />
-        <Field label="Rentabilidade anual (%)" value={annualRate} onChangeText={setAnnualRate} />
-        <Field label="Período (anos)" value={years} onChangeText={setYears} />
+        <Field label={t('projections.initialNetWorth')} value={initialPatrimony} onChangeText={setInitialPatrimony} />
+        <Field label={t('projections.monthlyContribution')} value={monthlyContribution} onChangeText={setMonthlyContribution} />
+        <Field label={t('projections.annualReturn')} value={annualRate} onChangeText={setAnnualRate} />
+        <Field label={t('projections.period')} value={years} onChangeText={setYears} />
         <Text style={s.formHint}>
-          A simulação soma Patrimônio inicial + Valor investido como ponto de partida: {formatAmount(effectiveStartingValue, 0)}.
+          {t('projections.formHint', { value: formatAmount(effectiveStartingValue, 0) })}
         </Text>
       </View>
 
       <View style={s.sectionHeaderRow}>
-        <Text style={s.sectionTitle}>Evolução</Text>
+        <Text style={s.sectionTitle}>{t('projections.evolution')}</Text>
         <View style={s.toggle}>
           <TouchableOpacity
             style={[s.toggleBtn, view === 'mes' && s.toggleBtnActive]}
             onPress={() => setView('mes')}
           >
-            <Text style={[s.toggleText, view === 'mes' && s.toggleTextActive]}>Mês</Text>
+            <Text style={[s.toggleText, view === 'mes' && s.toggleTextActive]}>{t('projections.month')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[s.toggleBtn, view === 'ano' && s.toggleBtnActive]}
             onPress={() => setView('ano')}
           >
-            <Text style={[s.toggleText, view === 'ano' && s.toggleTextActive]}>Ano</Text>
+            <Text style={[s.toggleText, view === 'ano' && s.toggleTextActive]}>{t('projections.year')}</Text>
           </TouchableOpacity>
         </View>
       </View>
 
       {view === 'ano' && (
         <View style={s.yearFilterRow}>
-          <Text style={s.yearFilterLabel}>De:</Text>
+          <Text style={s.yearFilterLabel}>{t('projections.from')}</Text>
           <TextInput
             style={s.yearFilterInput}
             value={fromYear}
@@ -225,7 +227,7 @@ export default function ProjecoesScreen() {
             keyboardType="number-pad"
             maxLength={4}
           />
-          <Text style={s.yearFilterLabel}>Até:</Text>
+          <Text style={s.yearFilterLabel}>{t('projections.to')}</Text>
           <TextInput
             style={s.yearFilterInput}
             value={toYear}
@@ -238,7 +240,7 @@ export default function ProjecoesScreen() {
 
       {view === 'mes' && yearsNum > MAX_MONTHLY_YEARS && (
         <Text style={s.monthlyNote}>
-          Mostrando os primeiros {MAX_MONTHLY_YEARS} anos em detalhe mensal.
+          {t('projections.showingFirstYears', { count: MAX_MONTHLY_YEARS })}
         </Text>
       )}
 

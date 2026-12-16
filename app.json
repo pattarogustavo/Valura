@@ -40,7 +40,8 @@
         {
           "photosPermission": "Allow Valura to access your photos to update your profile picture."
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "extra": {
       "eas": {

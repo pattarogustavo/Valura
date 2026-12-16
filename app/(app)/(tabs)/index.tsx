@@ -6,12 +6,13 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth }         from '../../../src/context/AuthContext';
 import { usePrivacy }      from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget }       from '../../../src/hooks/useBudget';
 import { useCategories }   from '../../../src/hooks/useBudget';
-import { theme, fCHF, MONTHS_FULL } from '../../../src/theme';
+import { theme, fCHF, getMonthsFull } from '../../../src/theme';
 import { MonthSelector } from '../../../src/components/MonthSelector';
 import { BellIcon, SettingsIcon, EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
@@ -20,6 +21,7 @@ import { SwipeableRow } from '../../../src/components/SwipeableRow';
 const now = new Date();
 
 export default function SummaryScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
@@ -60,11 +62,11 @@ export default function SummaryScreen() {
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const thirdKpi = isCurrentMonth
     ? {
-        label: 'Limite/dia',
+        label: t('summary.dailyLimit'),
         value: formatAmount(Math.max(0, remaining) / Math.max(1, daysInMonth - now.getDate()), 0),
       }
     : {
-        label: 'Média/dia',
+        label: t('summary.dailyAverage'),
         value: formatAmount(totalExpense / daysInMonth, 0),
       };
 
@@ -80,7 +82,11 @@ export default function SummaryScreen() {
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingBottom: 100 }}>
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.headerTop}>
-          <Text style={s.greeting}>Bom dia, {user.profile?.display_name ?? 'Ana'}</Text>
+          <Text style={s.greeting}>
+            {user.profile?.display_name
+              ? t('summary.greeting', { name: user.profile.display_name })
+              : t('summary.greetingNoName')}
+          </Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <TouchableOpacity style={s.bellBtn} onPress={toggle}>
               {hidden
@@ -100,7 +106,7 @@ export default function SummaryScreen() {
           <MonthSelector year={viewYear} month={viewMonth} onChange={(y, m) => { setViewYear(y); setViewMonth(m); }} />
         </View>
 
-        <Text style={s.balLabel}>SALDO DISPONÍVEL</Text>
+        <Text style={s.balLabel}>{t('summary.availableBalance')}</Text>
         <Text style={s.balance}>{formatAmount(remaining)}</Text>
 
         <View style={s.barBg}>
@@ -110,16 +116,16 @@ export default function SummaryScreen() {
         </View>
 
         <View style={s.barRow}>
-          <Text style={s.barText}>Gasto: {formatAmount(totalExpense, 0)}</Text>
-          <Text style={s.barText}>Orçamento: {formatAmount(totalBudget, 0)}</Text>
+          <Text style={s.barText}>{t('summary.spent')}: {formatAmount(totalExpense, 0)}</Text>
+          <Text style={s.barText}>{t('summary.budget')}: {formatAmount(totalBudget, 0)}</Text>
         </View>
       </View>
 
       {/* ── KPIs ── */}
       <View style={s.kpiRow}>
         {[
-          { l: 'Receitas', v: formatAmount(totalIncome, 0), c: theme.income },
-          { l: 'Despesas', v: formatAmount(totalExpense, 0), c: theme.expense },
+          { l: t('summary.income'), v: formatAmount(totalIncome, 0), c: theme.income },
+          { l: t('summary.expenses'), v: formatAmount(totalExpense, 0), c: theme.expense },
           { l: thirdKpi.label, v: thirdKpi.value, c: '#7DD3FC' },
         ].map(k => (
           <View key={k.l} style={s.kpiCard}>
@@ -131,11 +137,11 @@ export default function SummaryScreen() {
 
       {/* ── Recent transactions ── */}
       <Text style={s.sectionTitle}>
-        {isCurrentMonth ? 'Últimas transações' : `Transações de ${MONTHS_FULL[viewMonth]}`}
+        {isCurrentMonth ? t('summary.recentTransactions') : t('summary.transactionsOf', { month: getMonthsFull()[viewMonth] })}
       </Text>
       {transactions.length === 0 && (
         <View style={s.emptyBox}>
-          <Text style={s.emptyText}>Nenhuma transação neste mês.</Text>
+          <Text style={s.emptyText}>{t('summary.noTransactions')}</Text>
         </View>
       )}
       {transactions.slice(0, 8).map(tx => {

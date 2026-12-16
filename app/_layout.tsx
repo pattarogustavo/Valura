@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '../src/context/AuthContext';
 import { PrivacyProvider } from '../src/context/PrivacyContext';
 import { theme } from '../src/theme';
 import { configureSDK } from '../src/services/subscription.service';
+import { loadPersistedLanguage } from '../src/i18n';
 
 // ─── AUTH GATE ────────────────────────────────────────────────────────────────
 function RootNavigator() {
@@ -24,6 +25,7 @@ function RootNavigator() {
   // capability, etc.) degrades gracefully instead of crashing.
   useEffect(() => {
     configureSDK();
+    loadPersistedLanguage();
   }, []);
 
   useEffect(() => {

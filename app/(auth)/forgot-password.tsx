@@ -6,10 +6,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { theme } from '../../src/theme';
 
 export default function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const { sendPasswordReset } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -20,7 +22,7 @@ export default function ForgotPasswordScreen() {
   const [submitting, setSubmit] = useState(false);
 
   const handleSubmit = async () => {
-    if (!email.trim()) { setError('Digite seu e-mail.'); return; }
+    if (!email.trim()) { setError(t('auth.forgotPassword.errorEmptyEmail')); return; }
     setError('');
     setSubmit(true);
     const res = await sendPasswordReset(email.trim());
@@ -36,11 +38,11 @@ export default function ForgotPasswordScreen() {
           <View style={styles.logoCircle}>
             <Text style={styles.logoText}>V</Text>
           </View>
-          <Text style={styles.appName}>Recuperar senha</Text>
+          <Text style={styles.appName}>{t('auth.forgotPassword.title')}</Text>
           <Text style={styles.tagline}>
             {sent
-              ? 'Verifique seu e-mail'
-              : 'Enviaremos um link para redefinir sua senha'}
+              ? t('auth.forgotPassword.taglineSent')
+              : t('auth.forgotPassword.taglineDefault')}
           </Text>
         </View>
 
@@ -53,19 +55,18 @@ export default function ForgotPasswordScreen() {
         {sent ? (
           <View style={styles.successBox}>
             <Text style={styles.successText}>
-              Se existir uma conta com o e-mail {email.trim()}, você vai receber um link
-              para redefinir sua senha em instantes.
+              {t('auth.forgotPassword.successMessage', { email: email.trim() })}
             </Text>
           </View>
         ) : (
           <>
             <View style={styles.field}>
-              <Text style={styles.label}>E-mail</Text>
+              <Text style={styles.label}>{t('auth.forgotPassword.emailLabel')}</Text>
               <TextInput
                 style={styles.input}
                 value={email}
                 onChangeText={setEmail}
-                placeholder="seu@email.com"
+                placeholder={t('auth.forgotPassword.emailPlaceholder')}
                 placeholderTextColor={theme.textTer}
                 keyboardType="email-address"
                 autoCapitalize="none"
@@ -81,7 +82,7 @@ export default function ForgotPasswordScreen() {
             >
               {submitting
                 ? <ActivityIndicator color={theme.bg} />
-                : <Text style={styles.primaryBtnText}>Enviar link</Text>
+                : <Text style={styles.primaryBtnText}>{t('auth.forgotPassword.sendLink')}</Text>
               }
             </TouchableOpacity>
           </>
@@ -89,7 +90,7 @@ export default function ForgotPasswordScreen() {
 
         <View style={styles.loginRow}>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={styles.loginLink}>Voltar para o login</Text>
+            <Text style={styles.loginLink}>{t('auth.forgotPassword.backToLogin')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

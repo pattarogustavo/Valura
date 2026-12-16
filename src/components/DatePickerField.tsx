@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Modal, Pressable } from 'react-native';
-import { theme, MONTHS_FULL } from '../theme';
+import { useTranslation } from 'react-i18next';
+import { theme, getMonthsFull } from '../theme';
+import i18n from '../i18n';
 import { CalendarIcon } from './Icons';
 
 interface DatePickerFieldProps {
   value: string; // 'YYYY-MM-DD'
   onChange: (date: string) => void;
 }
-
-const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 function toISODate(y: number, m: number, d: number): string {
   return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -21,10 +21,17 @@ function parseISODate(iso: string): { y: number; m: number; d: number } {
 
 function formatDisplay(iso: string): string {
   const { y, m, d } = parseISODate(iso);
-  return `${String(d).padStart(2, '0')} de ${MONTHS_FULL[m]} de ${y}`;
+  return i18n.t('dateFormat', {
+    day: String(d).padStart(2, '0'),
+    month: getMonthsFull()[m],
+    year: y,
+  });
 }
 
 export function DatePickerField({ value, onChange }: DatePickerFieldProps) {
+  const { t } = useTranslation();
+  const weekdays = t('weekdays', { returnObjects: true }) as string[];
+  const monthsFull = getMonthsFull();
   const [open, setOpen] = useState(false);
   const selected = parseISODate(value);
   const [viewYear, setViewYear] = useState(selected.y);
@@ -71,14 +78,14 @@ export function DatePickerField({ value, onChange }: DatePickerFieldProps) {
               <TouchableOpacity onPress={goPrevMonth} hitSlop={8}>
                 <Text style={s.calArrow}>‹</Text>
               </TouchableOpacity>
-              <Text style={s.calTitle}>{MONTHS_FULL[viewMonth]} {viewYear}</Text>
+              <Text style={s.calTitle}>{monthsFull[viewMonth]} {viewYear}</Text>
               <TouchableOpacity onPress={goNextMonth} hitSlop={8}>
                 <Text style={s.calArrow}>›</Text>
               </TouchableOpacity>
             </View>
 
             <View style={s.weekRow}>
-              {WEEKDAYS.map((w, i) => (
+              {weekdays.map((w, i) => (
                 <Text key={i} style={s.weekLabel}>{w}</Text>
               ))}
             </View>
@@ -100,7 +107,7 @@ export function DatePickerField({ value, onChange }: DatePickerFieldProps) {
             </View>
 
             <TouchableOpacity style={s.closeBtn} onPress={() => setOpen(false)}>
-              <Text style={s.closeBtnText}>Cancelar</Text>
+              <Text style={s.closeBtnText}>{t('datePicker.cancel')}</Text>
             </TouchableOpacity>
           </Pressable>
         </Pressable>

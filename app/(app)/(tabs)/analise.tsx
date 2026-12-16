@@ -2,17 +2,19 @@ import React, { useMemo, useState, useCallback } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget, useCategories } from '../../../src/hooks/useBudget';
-import { theme, MONTHS_FULL } from '../../../src/theme';
+import { theme, getMonthsFull } from '../../../src/theme';
 import { MonthSelector } from '../../../src/components/MonthSelector';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
 const now = new Date();
 
 export default function AnaliseScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
@@ -83,7 +85,7 @@ export default function AnaliseScreen() {
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingBottom: 120 }}>
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.titleRow}>
-          <Text style={s.title}>Análise</Text>
+          <Text style={s.title}>{t('analysis.title')}</Text>
           <TouchableOpacity style={s.eyeBtn} onPress={toggle}>
             {hidden
               ? <EyeOffIcon size={16} color={theme.gold} />
@@ -97,20 +99,20 @@ export default function AnaliseScreen() {
 
       <View style={s.kpiRow}>
         <View style={s.kpiCard}>
-          <Text style={s.kpiLabel}>RECEITAS</Text>
+          <Text style={s.kpiLabel}>{t('analysis.income')}</Text>
           <Text style={[s.kpiValue, { color: theme.income }]}>{formatAmount(totalIncome, 0)}</Text>
         </View>
         <View style={s.kpiCard}>
-          <Text style={s.kpiLabel}>DESPESAS</Text>
+          <Text style={s.kpiLabel}>{t('analysis.expenses')}</Text>
           <Text style={[s.kpiValue, { color: theme.expense }]}>{formatAmount(totalExpense, 0)}</Text>
         </View>
       </View>
 
-      <Text style={s.sectionTitle}>Gastos por categoria</Text>
+      <Text style={s.sectionTitle}>{t('analysis.spendingByCategory')}</Text>
 
       {byCategory.length === 0 ? (
         <View style={s.emptyBox}>
-          <Text style={s.emptyText}>Nenhuma despesa registrada em {MONTHS_FULL[viewMonth]}.</Text>
+          <Text style={s.emptyText}>{t('analysis.noExpensesIn', { month: getMonthsFull()[viewMonth] })}</Text>
         </View>
       ) : (
         <View style={{ paddingHorizontal: 16, gap: 10 }}>
@@ -138,7 +140,7 @@ export default function AnaliseScreen() {
                   {c.budgetPct !== null && (
                     <View style={[s.budgetBadge, overBudget && s.budgetBadgeOver]}>
                       <Text style={[s.budgetBadgeText, overBudget && s.budgetBadgeTextOver]}>
-                        {c.budgetPct}% do orçamento
+                        {t('analysis.percentOfBudget', { pct: c.budgetPct })}
                       </Text>
                     </View>
                   )}

@@ -6,11 +6,13 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { theme } from '../../src/theme';
 import { EyeIcon, EyeOffIcon } from '../../src/components/Icons';
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const { signUpWithEmail, loading } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -24,15 +26,15 @@ export default function RegisterScreen() {
 
   const handleSubmit = async () => {
     if (!name.trim() || !email.trim() || !password) {
-      setError('Preencha todos os campos.');
+      setError(t('auth.register.errorFillFields'));
       return;
     }
     if (password.length < 6) {
-      setError('A senha precisa ter pelo menos 6 caracteres.');
+      setError(t('auth.register.errorWeakPassword'));
       return;
     }
     if (password !== confirm) {
-      setError('As senhas não coincidem.');
+      setError(t('auth.register.errorPasswordMismatch'));
       return;
     }
     setError('');
@@ -47,8 +49,8 @@ export default function RegisterScreen() {
           <View style={styles.logoCircle}>
             <Text style={styles.logoText}>V</Text>
           </View>
-          <Text style={styles.appName}>Criar conta</Text>
-          <Text style={styles.tagline}>Comece a organizar suas finanças</Text>
+          <Text style={styles.appName}>{t('auth.register.title')}</Text>
+          <Text style={styles.tagline}>{t('auth.register.tagline')}</Text>
         </View>
 
         {!!error && (
@@ -58,12 +60,12 @@ export default function RegisterScreen() {
         )}
 
         <View style={styles.field}>
-          <Text style={styles.label}>Nome</Text>
+          <Text style={styles.label}>{t('auth.register.nameLabel')}</Text>
           <TextInput
             style={styles.input}
             value={name}
             onChangeText={setName}
-            placeholder="Seu nome"
+            placeholder={t('auth.register.namePlaceholder')}
             placeholderTextColor={theme.textTer}
             autoCapitalize="words"
             autoComplete="name"
@@ -71,12 +73,12 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>E-mail</Text>
+          <Text style={styles.label}>{t('auth.register.emailLabel')}</Text>
           <TextInput
             style={styles.input}
             value={email}
             onChangeText={setEmail}
-            placeholder="seu@email.com"
+            placeholder={t('auth.register.emailPlaceholder')}
             placeholderTextColor={theme.textTer}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -85,13 +87,13 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>{t('auth.register.passwordLabel')}</Text>
           <View style={styles.passwordWrap}>
             <TextInput
               style={[styles.input, { flex: 1, borderWidth: 0, backgroundColor: 'transparent' }]}
               value={password}
               onChangeText={setPassword}
-              placeholder="Mínimo 6 caracteres"
+              placeholder={t('auth.register.passwordPlaceholder')}
               placeholderTextColor={theme.textTer}
               secureTextEntry={pwHidden}
               autoCapitalize="none"
@@ -105,12 +107,12 @@ export default function RegisterScreen() {
         </View>
 
         <View style={styles.field}>
-          <Text style={styles.label}>Confirmar password</Text>
+          <Text style={styles.label}>{t('auth.register.confirmPasswordLabel')}</Text>
           <TextInput
             style={styles.input}
             value={confirm}
             onChangeText={setConfirm}
-            placeholder="Repita a senha"
+            placeholder={t('auth.register.confirmPasswordPlaceholder')}
             placeholderTextColor={theme.textTer}
             secureTextEntry={pwHidden}
             autoCapitalize="none"
@@ -125,14 +127,14 @@ export default function RegisterScreen() {
         >
           {loading
             ? <ActivityIndicator color={theme.bg} />
-            : <Text style={styles.primaryBtnText}>Criar conta</Text>
+            : <Text style={styles.primaryBtnText}>{t('auth.register.createAccount')}</Text>
           }
         </TouchableOpacity>
 
         <View style={styles.loginRow}>
-          <Text style={styles.loginText}>Já tem conta? </Text>
+          <Text style={styles.loginText}>{t('auth.register.haveAccount')}</Text>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={styles.loginLink}>Entrar</Text>
+            <Text style={styles.loginLink}>{t('auth.register.signIn')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

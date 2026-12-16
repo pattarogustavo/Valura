@@ -5,33 +5,48 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { useSubscription } from '../../src/hooks/useSubscription';
 import * as SubscriptionService from '../../src/services/subscription.service';
 import { theme } from '../../src/theme';
 import { ChevronRightIcon } from '../../src/components/Icons';
+import {
+  SUPPORTED_LANGUAGES, LOCALE_TAG_BY_LANGUAGE,
+  getCurrentLanguage, setLanguage, type SupportedLanguage,
+} from '../../src/i18n';
 
-const STATUS_LABEL: Record<string, string> = {
-  none:          'Nenhuma assinatura ativa',
-  trialing:      'Período de teste',
-  active:        'Assinatura ativa',
-  expired:       'Expirada',
-  cancelled:     'Cancelada',
-  billing_issue: 'Problema no pagamento',
-  grace_period:  'Período de carência',
-};
-
-function formatDate(iso: string | null): string {
+function formatDate(iso: string | null, localeTag: string): string {
   if (!iso) return '';
   const d = new Date(iso);
-  return d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(localeTag, { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 export default function ConfiguracoesScreen() {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, signOut, updatePassword, deleteAccount } = useAuth();
   const { subscription, loading: subLoading, hasPremiumAccess } = useSubscription(user?.id ?? '');
+
+  const STATUS_LABEL: Record<string, string> = {
+    none: t('settings.statuses.none'),
+    trialing: t('settings.statuses.trialing'),
+    active: t('settings.statuses.active'),
+    expired: t('settings.statuses.expired'),
+    cancelled: t('settings.statuses.cancelled'),
+    billing_issue: t('settings.statuses.billing_issue'),
+    grace_period: t('settings.statuses.grace_period'),
+  };
+
+  const currentLanguage = getCurrentLanguage();
+  const [changingLanguage, setChangingLanguage] = useState(false);
+
+  const handleSelectLanguage = async (lang: SupportedLanguage) => {
+    if (lang === currentLanguage) { setChangingLanguage(false); return; }
+    setChangingLanguage(false);
+    await setLanguage(lang);
+  };
 
   const [changingPw, setChangingPw] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -52,8 +67,8 @@ export default function ConfiguracoesScreen() {
 
   const handleChangePassword = async () => {
     setPwError('');
-    if (newPassword.length < 6) { setPwError('A senha precisa ter pelo menos 6 caracteres.'); return; }
-    if (newPassword !== confirmPassword) { setPwError('As senhas não coincidem.'); return; }
+    if (newPassword.length < 6) { setPwError(t('settings.errorPasswordTooShort')); return; }
+    if (newPassword !== confirmPassword) { setPwError(t('settings.errorPasswordMismatch')); return; }
     setPwSaving(true);
     const res = await updatePassword(newPassword);
     setPwSaving(false);
@@ -66,7 +81,7 @@ export default function ConfiguracoesScreen() {
 
   const handleRestorePurchases = async () => {
     const res = await SubscriptionService.restorePurchases();
-    if (!res.ok) Alert.alert('Restaurar compras', res.error ?? 'Não foi possível restaurar as compras.');
+    if (!res.ok) Alert.alert(t('settings.restoreTitle'), res.error ?? t('subscriptionErrors.restoreFailed'));
   };
 
   const handleManageSubscription = () => {
@@ -76,26 +91,26 @@ export default function ConfiguracoesScreen() {
   };
 
   const handleSignOut = () => {
-    Alert.alert('Sair', 'Tem certeza que deseja sair da sua conta?', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Sair', style: 'destructive', onPress: () => signOut() },
+    Alert.alert(t('settings.signOutTitle'), t('settings.signOutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('settings.signOut'), style: 'destructive', onPress: () => signOut() },
     ]);
   };
 
   const handleDeleteAccount = () => {
     Alert.alert(
-      'Excluir conta',
-      'Isso vai apagar permanentemente sua conta e todos os seus dados financeiros. Essa ação não pode ser desfeita.',
+      t('settings.deleteAccountTitle'),
+      t('settings.deleteAccountConfirm'),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Excluir conta',
+          text: t('settings.deleteAccount'),
           style: 'destructive',
           onPress: async () => {
             setDeleting(true);
             const res = await deleteAccount();
             setDeleting(false);
-            if (res.error) Alert.alert('Erro', res.error);
+            if (res.error) Alert.alert(t('common.error'), res.error);
             // On success, AuthContext clears the user and the root layout
             // redirects to login automatically.
           },
@@ -107,9 +122,9 @@ export default function ConfiguracoesScreen() {
   return (
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 60 }}>
       <View style={s.headerRow}>
-        <Text style={s.title}>Conta</Text>
+        <Text style={s.title}>{t('settings.title')}</Text>
         <TouchableOpacity onPress={() => router.back()}>
-          <Text style={s.close}>Fechar</Text>
+          <Text style={s.close}>{t('common.close')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -119,20 +134,20 @@ export default function ConfiguracoesScreen() {
           <Text style={s.avatarText}>{initials}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={s.profileName}>{user?.profile?.display_name ?? 'Usuário'}</Text>
+          <Text style={s.profileName}>{user?.profile?.display_name ?? t('settings.guestUser')}</Text>
           <Text style={s.profileEmail}>{user?.email}</Text>
         </View>
       </View>
 
       {/* ── Subscription ── */}
-      <Text style={s.sectionTitle}>Assinatura</Text>
+      <Text style={s.sectionTitle}>{t('settings.subscription')}</Text>
       <View style={s.card}>
         {subLoading ? (
           <ActivityIndicator color={theme.gold} />
         ) : (
           <>
             <View style={s.subRow}>
-              <Text style={s.subLabel}>Status</Text>
+              <Text style={s.subLabel}>{t('settings.status')}</Text>
               <View style={[s.subBadge, hasPremiumAccess && s.subBadgeActive]}>
                 <Text style={[s.subBadgeText, hasPremiumAccess && s.subBadgeTextActive]}>
                   {STATUS_LABEL[subscription?.status ?? 'none']}
@@ -142,9 +157,9 @@ export default function ConfiguracoesScreen() {
             {subscription?.expires_at && (
               <View style={s.subRow}>
                 <Text style={s.subLabel}>
-                  {subscription.will_renew ? 'Renova em' : 'Expira em'}
+                  {subscription.will_renew ? t('settings.renewsOn') : t('settings.expiresOn')}
                 </Text>
-                <Text style={s.subValue}>{formatDate(subscription.expires_at)}</Text>
+                <Text style={s.subValue}>{formatDate(subscription.expires_at, LOCALE_TAG_BY_LANGUAGE[currentLanguage])}</Text>
               </View>
             )}
           </>
@@ -153,38 +168,65 @@ export default function ConfiguracoesScreen() {
         <View style={s.divider} />
 
         <TouchableOpacity style={s.row} onPress={handleRestorePurchases}>
-          <Text style={s.rowLabel}>Restaurar compras</Text>
+          <Text style={s.rowLabel}>{t('settings.restorePurchases')}</Text>
           <ChevronRightIcon size={14} color={theme.textTer} />
         </TouchableOpacity>
 
         {Platform.OS === 'ios' && (
           <TouchableOpacity style={s.row} onPress={handleManageSubscription}>
-            <Text style={s.rowLabel}>Gerenciar assinatura</Text>
+            <Text style={s.rowLabel}>{t('settings.manageSubscription')}</Text>
             <ChevronRightIcon size={14} color={theme.textTer} />
           </TouchableOpacity>
         )}
       </View>
 
+      {/* ── Preferences ── */}
+      <Text style={s.sectionTitle}>{t('settings.preferences')}</Text>
+      <View style={s.card}>
+        <TouchableOpacity style={s.row} onPress={() => setChangingLanguage(v => !v)}>
+          <Text style={s.rowLabel}>{t('settings.language')}</Text>
+          <Text style={{ color: theme.textSec, fontSize: 13, fontWeight: '600' }}>
+            {t(`languages.${currentLanguage}`)}
+          </Text>
+        </TouchableOpacity>
+        {changingLanguage && (
+          <View style={{ marginTop: 4 }}>
+            {SUPPORTED_LANGUAGES.map(lang => (
+              <TouchableOpacity
+                key={lang}
+                style={s.langRow}
+                onPress={() => handleSelectLanguage(lang)}
+              >
+                <Text style={[s.langLabel, lang === currentLanguage && s.langLabelActive]}>
+                  {t(`languages.${lang}`)}
+                </Text>
+                {lang === currentLanguage && <Text style={s.langCheck}>✓</Text>}
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+      </View>
+
       {/* ── Security ── */}
-      <Text style={s.sectionTitle}>Segurança</Text>
+      <Text style={s.sectionTitle}>{t('settings.security')}</Text>
       <View style={s.card}>
         {!changingPw ? (
           <TouchableOpacity style={s.row} onPress={() => setChangingPw(true)}>
-            <Text style={s.rowLabel}>Alterar senha</Text>
+            <Text style={s.rowLabel}>{t('settings.changePassword')}</Text>
             <ChevronRightIcon size={14} color={theme.textTer} />
           </TouchableOpacity>
         ) : (
           <View style={{ gap: 10 }}>
             {!!pwError && <Text style={s.pwError}>{pwError}</Text>}
             {pwSuccess ? (
-              <Text style={s.pwSuccess}>Senha alterada com sucesso!</Text>
+              <Text style={s.pwSuccess}>{t('settings.passwordChangedSuccess')}</Text>
             ) : (
               <>
                 <TextInput
                   style={s.input}
                   value={newPassword}
                   onChangeText={setNewPassword}
-                  placeholder="Nova senha"
+                  placeholder={t('settings.newPasswordPlaceholder')}
                   placeholderTextColor={theme.textTer}
                   secureTextEntry
                   autoCapitalize="none"
@@ -193,7 +235,7 @@ export default function ConfiguracoesScreen() {
                   style={s.input}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
-                  placeholder="Confirmar nova senha"
+                  placeholder={t('settings.confirmNewPasswordPlaceholder')}
                   placeholderTextColor={theme.textTer}
                   secureTextEntry
                   autoCapitalize="none"
@@ -203,7 +245,7 @@ export default function ConfiguracoesScreen() {
                     style={[s.smallBtn, { flex: 1 }]}
                     onPress={() => { setChangingPw(false); setPwError(''); setNewPassword(''); setConfirmPassword(''); }}
                   >
-                    <Text style={s.smallBtnTextSecondary}>Cancelar</Text>
+                    <Text style={s.smallBtnTextSecondary}>{t('common.cancel')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[s.smallBtn, s.smallBtnPrimary, { flex: 1 }]}
@@ -212,7 +254,7 @@ export default function ConfiguracoesScreen() {
                   >
                     {pwSaving
                       ? <ActivityIndicator color={theme.bg} size="small" />
-                      : <Text style={s.smallBtnText}>Salvar</Text>}
+                      : <Text style={s.smallBtnText}>{t('common.save')}</Text>}
                   </TouchableOpacity>
                 </View>
               </>
@@ -224,17 +266,17 @@ export default function ConfiguracoesScreen() {
       {/* ── Session ── */}
       <View style={s.card}>
         <TouchableOpacity style={s.row} onPress={handleSignOut}>
-          <Text style={s.rowLabel}>Sair da conta</Text>
+          <Text style={s.rowLabel}>{t('settings.signOut')}</Text>
         </TouchableOpacity>
       </View>
 
       {/* ── Danger zone ── */}
-      <Text style={s.sectionTitle}>Zona de risco</Text>
+      <Text style={s.sectionTitle}>{t('settings.dangerZone')}</Text>
       <View style={s.card}>
         <TouchableOpacity style={s.row} onPress={handleDeleteAccount} disabled={deleting}>
           {deleting
             ? <ActivityIndicator color={theme.danger} size="small" />
-            : <Text style={s.dangerLabel}>Excluir conta</Text>}
+            : <Text style={s.dangerLabel}>{t('settings.deleteAccount')}</Text>}
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -273,6 +315,10 @@ const s = StyleSheet.create({
   divider: { height: 1, backgroundColor: theme.border, marginVertical: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   rowLabel: { fontSize: 14, fontWeight: '600', color: theme.white },
+  langRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingLeft: 8 },
+  langLabel: { fontSize: 14, fontWeight: '600', color: theme.textSec },
+  langLabelActive: { color: theme.gold },
+  langCheck: { fontSize: 14, fontWeight: '800', color: theme.gold },
   dangerLabel: { fontSize: 14, fontWeight: '600', color: theme.danger },
   input: {
     borderWidth: 1, borderColor: theme.border, borderRadius: 10,

@@ -6,12 +6,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../../src/lib/supabase';
 import { useAuth } from '../../src/context/AuthContext';
 import { theme } from '../../src/theme';
 import { EyeIcon, EyeOffIcon } from '../../src/components/Icons';
 
 export default function ResetPasswordScreen() {
+  const { t } = useTranslation();
   // Supabase sends a `code` query param in the recovery link (PKCE flow).
   // detectSessionInUrl is disabled for React Native, so we exchange it
   // for a session manually here.
@@ -35,7 +37,7 @@ export default function ResetPasswordScreen() {
     async function exchange() {
       if (!params.code) {
         if (mounted) {
-          setError('Link inválido ou expirado. Solicite um novo link de recuperação.');
+          setError(t('auth.resetPassword.errorInvalidLink'));
           setExchanging(false);
         }
         return;
@@ -43,7 +45,7 @@ export default function ResetPasswordScreen() {
       const { error } = await supabase.auth.exchangeCodeForSession(params.code);
       if (!mounted) return;
       if (error) {
-        setError('Link inválido ou expirado. Solicite um novo link de recuperação.');
+        setError(t('auth.resetPassword.errorInvalidLink'));
       } else {
         setSessionReady(true);
       }
@@ -54,8 +56,8 @@ export default function ResetPasswordScreen() {
   }, [params.code]);
 
   const handleSubmit = async () => {
-    if (password.length < 6) { setError('A senha precisa ter pelo menos 6 caracteres.'); return; }
-    if (password !== confirm) { setError('As senhas não coincidem.'); return; }
+    if (password.length < 6) { setError(t('auth.resetPassword.errorWeakPassword')); return; }
+    if (password !== confirm) { setError(t('auth.resetPassword.errorPasswordMismatch')); return; }
     setError('');
     setSubmitting(true);
     const res = await updatePassword(password);
@@ -71,9 +73,9 @@ export default function ResetPasswordScreen() {
           <View style={styles.logoCircle}>
             <Text style={styles.logoText}>V</Text>
           </View>
-          <Text style={styles.appName}>Nova senha</Text>
+          <Text style={styles.appName}>{t('auth.resetPassword.title')}</Text>
           {!exchanging && sessionReady && !done && (
-            <Text style={styles.tagline}>Escolha uma nova senha para sua conta</Text>
+            <Text style={styles.tagline}>{t('auth.resetPassword.taglineChoose')}</Text>
           )}
         </View>
 
@@ -92,13 +94,13 @@ export default function ResetPasswordScreen() {
         {!exchanging && sessionReady && !done && (
           <>
             <View style={styles.field}>
-              <Text style={styles.label}>Nova senha</Text>
+              <Text style={styles.label}>{t('auth.resetPassword.newPasswordLabel')}</Text>
               <View style={styles.passwordWrap}>
                 <TextInput
                   style={[styles.input, { flex: 1, borderWidth: 0, backgroundColor: 'transparent' }]}
                   value={password}
                   onChangeText={setPassword}
-                  placeholder="Mínimo 6 caracteres"
+                  placeholder={t('auth.resetPassword.newPasswordPlaceholder')}
                   placeholderTextColor={theme.textTer}
                   secureTextEntry={pwHidden}
                   autoCapitalize="none"
@@ -112,12 +114,12 @@ export default function ResetPasswordScreen() {
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Confirmar nova senha</Text>
+              <Text style={styles.label}>{t('auth.resetPassword.confirmPasswordLabel')}</Text>
               <TextInput
                 style={styles.input}
                 value={confirm}
                 onChangeText={setConfirm}
-                placeholder="Repita a senha"
+                placeholder={t('auth.resetPassword.confirmPasswordPlaceholder')}
                 placeholderTextColor={theme.textTer}
                 secureTextEntry={pwHidden}
                 autoCapitalize="none"
@@ -132,7 +134,7 @@ export default function ResetPasswordScreen() {
             >
               {submitting
                 ? <ActivityIndicator color={theme.bg} />
-                : <Text style={styles.primaryBtnText}>Salvar nova senha</Text>
+                : <Text style={styles.primaryBtnText}>{t('auth.resetPassword.save')}</Text>
               }
             </TouchableOpacity>
           </>
@@ -140,16 +142,16 @@ export default function ResetPasswordScreen() {
 
         {done && (
           <View style={styles.successBox}>
-            <Text style={styles.successText}>Senha alterada com sucesso!</Text>
+            <Text style={styles.successText}>{t('auth.resetPassword.successMessage')}</Text>
             <TouchableOpacity style={[styles.primaryBtn, { marginTop: 16 }]} onPress={() => router.replace('/')}>
-              <Text style={styles.primaryBtnText}>Continuar</Text>
+              <Text style={styles.primaryBtnText}>{t('auth.resetPassword.continueBtn')}</Text>
             </TouchableOpacity>
           </View>
         )}
 
         {!exchanging && !sessionReady && (
           <TouchableOpacity style={styles.primaryBtn} onPress={() => router.replace('/(auth)/forgot-password')}>
-            <Text style={styles.primaryBtnText}>Solicitar novo link</Text>
+            <Text style={styles.primaryBtnText}>{t('auth.resetPassword.requestNewLink')}</Text>
           </TouchableOpacity>
         )}
       </ScrollView>

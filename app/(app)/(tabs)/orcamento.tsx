@@ -5,11 +5,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget, useCategories } from '../../../src/hooks/useBudget';
-import { theme, MONTHS_FULL } from '../../../src/theme';
+import { theme, getMonthsFull } from '../../../src/theme';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -19,6 +20,7 @@ const CM = now.getMonth();
 const monthYear = `${CY}-${String(CM + 1).padStart(2, '0')}`;
 
 export default function OrcamentoScreen() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
@@ -80,8 +82,8 @@ export default function OrcamentoScreen() {
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.titleRow}>
           <View>
-            <Text style={s.title}>Orçamento</Text>
-            <Text style={s.subtitle}>{MONTHS_FULL[CM]} {CY}</Text>
+            <Text style={s.title}>{t('budget.title')}</Text>
+            <Text style={s.subtitle}>{getMonthsFull()[CM]} {CY}</Text>
           </View>
           <TouchableOpacity style={s.eyeBtn} onPress={toggle}>
             {hidden
@@ -93,7 +95,7 @@ export default function OrcamentoScreen() {
 
       <View style={s.summaryCard}>
         <View style={s.summaryTopRow}>
-          <Text style={s.summaryLabel}>TOTAL ORÇADO</Text>
+          <Text style={s.summaryLabel}>{t('budget.totalBudgeted')}</Text>
           {totalBudget > 0 && (
             <Text style={[s.summaryPct, totalPct > 100 && s.summaryPctOver]}>{totalPct}%</Text>
           )}
@@ -111,15 +113,15 @@ export default function OrcamentoScreen() {
           />
         </View>
         <Text style={s.summaryHint}>
-          Gasto: {formatAmount(totalSpent, 0)} de {formatAmount(totalBudget, 0)}
+          {t('budget.spentOf', { spent: formatAmount(totalSpent, 0), total: formatAmount(totalBudget, 0) })}
         </Text>
       </View>
 
-      <Text style={s.sectionTitle}>Metas por categoria</Text>
+      <Text style={s.sectionTitle}>{t('budget.categoryGoals')}</Text>
 
       {expenseCategories.length === 0 ? (
         <View style={s.emptyBox}>
-          <Text style={s.emptyText}>Nenhuma categoria de despesa cadastrada ainda.</Text>
+          <Text style={s.emptyText}>{t('budget.noExpenseCategories')}</Text>
         </View>
       ) : (
         <View style={{ gap: 10, paddingHorizontal: 16 }}>
@@ -139,7 +141,7 @@ export default function OrcamentoScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={s.catLabel}>{cat.label}</Text>
                     <Text style={s.catSpent}>
-                      {goal > 0 ? `${formatAmount(spent, 0)} de ${formatAmount(goal, 0)}` : `${formatAmount(spent, 0)} gasto`}
+                      {goal > 0 ? t('budget.spentOf', { spent: formatAmount(spent, 0), total: formatAmount(goal, 0) }) : `${formatAmount(spent, 0)} ${t('budget.spentLabel')}`}
                       {goal > 0 && (
                         <Text style={over ? s.catPctOver : s.catPct}> · {pct}%</Text>
                       )}
@@ -160,7 +162,7 @@ export default function OrcamentoScreen() {
                     />
                   ) : (
                     <TouchableOpacity onPress={() => startEditing(cat.slug)}>
-                      <Text style={s.editLink}>{goal > 0 ? 'Editar' : 'Definir'}</Text>
+                      <Text style={s.editLink}>{goal > 0 ? t('budget.edit') : t('budget.set')}</Text>
                     </TouchableOpacity>
                   )}
                 </View>

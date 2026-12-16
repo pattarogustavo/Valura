@@ -1,11 +1,13 @@
 import React from 'react';
 import { Tabs, useRouter } from 'expo-router';
 import { View, TouchableOpacity, Platform, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { theme } from '../../../src/theme';
 import { HomeIcon, BarChartIcon, TargetIcon, TrendingUpIcon, PlusIcon } from '../../../src/components/Icons';
 
 export default function TabsLayout() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <View style={{ flex: 1 }}>
@@ -27,28 +29,28 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Resumo',
+            title: t('tabs.summary'),
             tabBarIcon: ({ color }) => <HomeIcon size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="analise"
           options={{
-            title: 'Análise',
+            title: t('tabs.analysis'),
             tabBarIcon: ({ color }) => <BarChartIcon size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="orcamento"
           options={{
-            title: 'Orçamento',
+            title: t('tabs.budget'),
             tabBarIcon: ({ color }) => <TargetIcon size={22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="projecoes"
           options={{
-            title: 'Projeções',
+            title: t('tabs.projections'),
             tabBarIcon: ({ color }) => <TrendingUpIcon size={22} color={color} />,
           }}
         />

@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { useTransactions } from '../../src/hooks/useTransactions';
 import { useCategories } from '../../src/hooks/useBudget';
@@ -23,6 +24,7 @@ function todayISO(): string {
 }
 
 export default function AdicionarScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -78,19 +80,19 @@ export default function AdicionarScreen() {
     if (result.ok) {
       router.back();
     } else {
-      Alert.alert('Erro ao salvar', result.error ?? 'Não foi possível salvar a transação. Tente novamente.');
+      Alert.alert(t('addTransaction.errorSaveTitle'), result.error ?? t('addTransaction.errorSaveMessage'));
     }
   };
 
   const handleDelete = () => {
     if (!editingTx) return;
     Alert.alert(
-      'Apagar transação',
-      `Tem certeza que deseja apagar "${editingTx.description}"?`,
+      t('addTransaction.deleteTitle'),
+      t('addTransaction.deleteConfirm', { description: editingTx.description }),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Apagar',
+          text: t('addTransaction.delete'),
           style: 'destructive',
           onPress: async () => {
             setDeleting(true);
@@ -99,7 +101,7 @@ export default function AdicionarScreen() {
             if (result.ok) {
               router.back();
             } else {
-              Alert.alert('Erro', result.error ?? 'Não foi possível apagar a transação.');
+              Alert.alert(t('addTransaction.errorTitle'), result.error ?? t('addTransaction.errorDeleteMessage'));
             }
           },
         },
@@ -117,9 +119,9 @@ export default function AdicionarScreen() {
         contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 60 }}
       >
         <View style={s.headerRow}>
-          <Text style={s.title}>{isEditing ? 'Editar transação' : 'Nova transação'}</Text>
+          <Text style={s.title}>{isEditing ? t('addTransaction.editTitle') : t('addTransaction.newTitle')}</Text>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={s.close}>Fechar</Text>
+            <Text style={s.close}>{t('common.close')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -128,26 +130,26 @@ export default function AdicionarScreen() {
             style={[s.typeBtn, type === 'expense' && s.typeBtnActiveExpense]}
             onPress={() => { setType('expense'); setCatId(null); }}
           >
-            <Text style={[s.typeBtnText, type === 'expense' && s.typeBtnTextActive]}>Despesa</Text>
+            <Text style={[s.typeBtnText, type === 'expense' && s.typeBtnTextActive]}>{t('addTransaction.expense')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[s.typeBtn, type === 'income' && s.typeBtnActiveIncome]}
             onPress={() => { setType('income'); setCatId(null); }}
           >
-            <Text style={[s.typeBtnText, type === 'income' && s.typeBtnTextActive]}>Receita</Text>
+            <Text style={[s.typeBtnText, type === 'income' && s.typeBtnTextActive]}>{t('addTransaction.income')}</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={s.label}>Descrição</Text>
+        <Text style={s.label}>{t('addTransaction.description')}</Text>
         <TextInput
           style={s.input}
           value={description}
           onChangeText={setDescription}
-          placeholder="Ex: Supermercado"
+          placeholder={t('addTransaction.descriptionPlaceholder')}
           placeholderTextColor={theme.textTer}
         />
 
-        <Text style={s.label}>Valor (CHF)</Text>
+        <Text style={s.label}>{t('addTransaction.amount')}</Text>
         <TextInput
           style={s.input}
           value={amount}
@@ -157,10 +159,10 @@ export default function AdicionarScreen() {
           keyboardType="decimal-pad"
         />
 
-        <Text style={s.label}>Data</Text>
+        <Text style={s.label}>{t('addTransaction.date')}</Text>
         <DatePickerField value={date} onChange={setDate} />
 
-        <Text style={s.label}>Categoria</Text>
+        <Text style={s.label}>{t('addTransaction.category')}</Text>
         <View style={s.catGrid}>
           {filteredCategories.map(cat => (
             <TouchableOpacity
@@ -178,7 +180,9 @@ export default function AdicionarScreen() {
             </TouchableOpacity>
           ))}
           {filteredCategories.length === 0 && (
-            <Text style={s.emptyText}>Nenhuma categoria de {type === 'expense' ? 'despesa' : 'receita'} cadastrada.</Text>
+            <Text style={s.emptyText}>
+              {type === 'expense' ? t('addTransaction.noCategoriesOfExpense') : t('addTransaction.noCategoriesOfIncome')}
+            </Text>
           )}
         </View>
 
@@ -188,7 +192,7 @@ export default function AdicionarScreen() {
           disabled={!canSave || saving}
         >
           <Text style={s.saveBtnText}>
-            {saving ? 'Salvando…' : isEditing ? 'Salvar alterações' : 'Salvar transação'}
+            {saving ? t('addTransaction.saving') : isEditing ? t('addTransaction.saveChanges') : t('addTransaction.save')}
           </Text>
         </TouchableOpacity>
 
@@ -198,7 +202,7 @@ export default function AdicionarScreen() {
             onPress={handleDelete}
             disabled={deleting}
           >
-            <Text style={s.deleteBtnText}>{deleting ? 'Apagando…' : 'Apagar transação'}</Text>
+            <Text style={s.deleteBtnText}>{deleting ? t('addTransaction.deleting') : t('addTransaction.delete')}</Text>
           </TouchableOpacity>
         )}
       </ScrollView>

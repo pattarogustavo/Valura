@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, Animated, TouchableOpacity } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
+import { useTranslation } from 'react-i18next';
 import { theme } from '../theme';
 
 interface SwipeableRowProps {
@@ -10,6 +11,7 @@ interface SwipeableRowProps {
 
 /** Wraps a row with a "swipe left to reveal a red delete button" gesture. */
 export function SwipeableRow({ children, onDelete }: SwipeableRowProps) {
+  const { t } = useTranslation();
   const swipeableRef = useRef<Swipeable>(null);
 
   const renderRightActions = (
@@ -31,7 +33,7 @@ export function SwipeableRow({ children, onDelete }: SwipeableRowProps) {
         }}
       >
         <Animated.Text style={[s.deleteText, { transform: [{ scale }] }]}>
-          Apagar
+          {t('common.delete')}
         </Animated.Text>
       </TouchableOpacity>
     );

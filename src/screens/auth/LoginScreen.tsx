@@ -7,11 +7,13 @@ import {
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { theme } from '../../theme';
 import { EyeIcon, EyeOffIcon } from '../../components/Icons';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const { signInWithEmail, signInWithApple, loading } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -22,7 +24,7 @@ export default function LoginScreen() {
   const [error,    setError]    = useState('');
 
   const handleEmail = async () => {
-    if (!email.trim() || !password) { setError('Preencha todos os campos.'); return; }
+    if (!email.trim() || !password) { setError(t('auth.login.errorFillFields')); return; }
     setError('');
     const res = await signInWithEmail(email.trim(), password);
     if (res.error) setError(res.error);
@@ -49,7 +51,7 @@ export default function LoginScreen() {
             <Text style={styles.logoText}>V</Text>
           </View>
           <Text style={styles.appName}>Valura</Text>
-          <Text style={styles.tagline}>As suas finanças. Simples.</Text>
+          <Text style={styles.tagline}>{t('auth.login.tagline')}</Text>
         </View>
 
         {/* Error */}
@@ -61,12 +63,12 @@ export default function LoginScreen() {
 
         {/* Email */}
         <View style={styles.field}>
-          <Text style={styles.label}>E-mail</Text>
+          <Text style={styles.label}>{t('auth.login.emailLabel')}</Text>
           <TextInput
             style={styles.input}
             value={email}
             onChangeText={setEmail}
-            placeholder="seu@email.com"
+            placeholder={t('auth.login.emailPlaceholder')}
             placeholderTextColor={theme.textTer}
             keyboardType="email-address"
             autoCapitalize="none"
@@ -77,9 +79,9 @@ export default function LoginScreen() {
         {/* Password */}
         <View style={styles.field}>
           <View style={styles.labelRow}>
-            <Text style={styles.label}>Password</Text>
+            <Text style={styles.label}>{t('auth.login.passwordLabel')}</Text>
             <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')}>
-              <Text style={styles.forgotLink}>Esqueci</Text>
+              <Text style={styles.forgotLink}>{t('auth.login.forgot')}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.passwordWrap}>
@@ -109,14 +111,14 @@ export default function LoginScreen() {
         >
           {loading
             ? <ActivityIndicator color={theme.bg} />
-            : <Text style={styles.primaryBtnText}>Entrar</Text>
+            : <Text style={styles.primaryBtnText}>{t('auth.login.signIn')}</Text>
           }
         </TouchableOpacity>
 
         {/* Divider */}
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>ou continuar com</Text>
+          <Text style={styles.dividerText}>{t('auth.login.orContinueWith')}</Text>
           <View style={styles.dividerLine} />
         </View>
 
@@ -131,9 +133,9 @@ export default function LoginScreen() {
 
         {/* Register link */}
         <View style={styles.registerRow}>
-          <Text style={styles.registerText}>Ainda não tem conta? </Text>
+          <Text style={styles.registerText}>{t('auth.login.noAccount')}</Text>
           <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-            <Text style={styles.registerLink}>Criar conta</Text>
+            <Text style={styles.registerLink}>{t('auth.login.createAccount')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
