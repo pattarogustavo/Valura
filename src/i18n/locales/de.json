@@ -256,5 +256,14 @@
     "freelance": "Freiberuflich",
     "other_in": "Sonstiges Einkommen",
     "other": "Sonstiges"
+  },
+  "addCategory": {
+    "title": "Neue Kategorie",
+    "namePlaceholder": "Kategoriename",
+    "icon": "Symbol",
+    "color": "Farbe",
+    "addButton": "+ Neue Kategorie",
+    "errorEmptyName": "Geben Sie der Kategorie zuerst einen Namen.",
+    "errorSaveMessage": "Die Kategorie konnte nicht erstellt werden. Versuchen Sie es erneut."
   }
 }

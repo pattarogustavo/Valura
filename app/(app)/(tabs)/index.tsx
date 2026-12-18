@@ -155,7 +155,7 @@ export default function SummaryScreen() {
               })}
             >
               <View style={[s.txIcon, { backgroundColor: cat?.bg ?? '#233150' }]}>
-                <CategoryIcon slug={cat?.slug ?? 'other'} size={18} color={cat?.color ?? theme.textSec} />
+                <CategoryIcon slug={cat?.slug ?? 'other'} iconKey={cat?.icon} size={18} color={cat?.color ?? theme.textSec} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.txDesc}>{tx.description}</Text>

@@ -256,5 +256,14 @@
     "freelance": "Freelance",
     "other_in": "Otro ingreso",
     "other": "Otros"
+  },
+  "addCategory": {
+    "title": "Nueva categoría",
+    "namePlaceholder": "Nombre de la categoría",
+    "icon": "Icono",
+    "color": "Color",
+    "addButton": "+ Nueva categoría",
+    "errorEmptyName": "Primero ponle un nombre a la categoría.",
+    "errorSaveMessage": "No se pudo crear la categoría. Inténtalo de nuevo."
   }
 }

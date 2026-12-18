@@ -13,6 +13,7 @@ import { useBudget, useCategories } from '../../../src/hooks/useBudget';
 import { theme, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
+import { AddCategoryModal } from '../../../src/components/AddCategoryModal';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
 const now = new Date();
@@ -29,7 +30,8 @@ export default function OrcamentoScreen() {
 
   const { transactions, loading: txLoading, refresh: refreshTx } = useTransactions({ userId, year: CY, month: CM });
   const { budget, loading: budLoading, updateBudget, refresh: refreshBudget } = useBudget(userId, monthYear);
-  const { categories, loading: catLoading, refresh: refreshCategories } = useCategories(userId);
+  const { categories, loading: catLoading, refresh: refreshCategories, addCategory } = useCategories(userId);
+  const [addingCategory, setAddingCategory] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -137,7 +139,7 @@ export default function OrcamentoScreen() {
               <View key={cat.id} style={s.catCard}>
                 <View style={s.catRow}>
                   <View style={[s.catIconWrap, { backgroundColor: cat.bg }]}>
-                    <CategoryIcon slug={cat.slug} size={16} color={cat.color} />
+                    <CategoryIcon slug={cat.slug} iconKey={cat.icon} size={16} color={cat.color} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.catLabel}>{categoryLabel(t, cat)}</Text>
@@ -183,6 +185,18 @@ export default function OrcamentoScreen() {
           })}
         </View>
       )}
+
+      <TouchableOpacity style={s.addCategoryBtn} onPress={() => setAddingCategory(true)}>
+        <Text style={s.addCategoryText}>{t('addCategory.addButton')}</Text>
+      </TouchableOpacity>
+
+      <AddCategoryModal
+        visible={addingCategory}
+        onClose={() => setAddingCategory(false)}
+        type="expense"
+        nextSortOrder={categories.length + 1}
+        onCreate={async (input) => { await addCategory(input); }}
+      />
     </ScrollView>
   );
 }
@@ -234,4 +248,6 @@ const s = StyleSheet.create({
   },
   catBarTrack: { height: 5, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 3, overflow: 'hidden', marginTop: 10 },
   catBarFill: { height: 5, borderRadius: 3 },
+  addCategoryBtn: { marginHorizontal: 16, marginTop: 14, alignItems: 'center', paddingVertical: 10 },
+  addCategoryText: { color: theme.gold, fontSize: 14, fontWeight: '700' },
 });

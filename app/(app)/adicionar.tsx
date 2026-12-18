@@ -13,6 +13,7 @@ import { theme } from '../../src/theme';
 import { categoryLabel } from '../../src/i18n';
 import { DatePickerField } from '../../src/components/DatePickerField';
 import { CategoryIcon } from '../../src/components/CategoryIcon';
+import { AddCategoryModal } from '../../src/components/AddCategoryModal';
 import type { Transaction } from '../../src/types';
 
 const now = new Date();
@@ -39,7 +40,8 @@ export default function AdicionarScreen() {
   }, [transactionParam]);
   const isEditing = !!editingTx;
 
-  const { categories } = useCategories(userId);
+  const { categories, addCategory } = useCategories(userId);
+  const [addingCategory, setAddingCategory] = useState(false);
   const { addTransaction, updateTransaction, deleteTransaction } = useTransactions({
     userId, year: now.getFullYear(), month: now.getMonth(),
   });
@@ -174,7 +176,7 @@ export default function AdicionarScreen() {
               ]}
               onPress={() => setCatId(cat.slug)}
             >
-              <CategoryIcon slug={cat.slug} size={16} color={catId === cat.slug ? theme.gold : cat.color} />
+              <CategoryIcon slug={cat.slug} iconKey={cat.icon} size={16} color={catId === cat.slug ? theme.gold : cat.color} />
               <Text style={[s.catChipLabel, catId === cat.slug && s.catChipLabelActive]} numberOfLines={1}>
                 {categoryLabel(t, cat)}
               </Text>
@@ -185,7 +187,21 @@ export default function AdicionarScreen() {
               {type === 'expense' ? t('addTransaction.noCategoriesOfExpense') : t('addTransaction.noCategoriesOfIncome')}
             </Text>
           )}
+          <TouchableOpacity style={s.catChip} onPress={() => setAddingCategory(true)}>
+            <Text style={[s.catChipLabel, { color: theme.gold }]}>{t('addCategory.addButton')}</Text>
+          </TouchableOpacity>
         </View>
+
+        <AddCategoryModal
+          visible={addingCategory}
+          onClose={() => setAddingCategory(false)}
+          type={type}
+          nextSortOrder={categories.length + 1}
+          onCreate={async (input) => {
+            await addCategory(input);
+            setCatId(input.slug);
+          }}
+        />
 
         <TouchableOpacity
           style={[s.saveBtn, !canSave && { opacity: 0.4 }]}
