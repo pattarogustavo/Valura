@@ -5,59 +5,43 @@ import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
+import { useGoals, useCategories } from '../../../src/hooks/useBudget';
 import * as TxRepo from '../../../src/repositories/transaction.repository';
 import { theme, getMonthsShort } from '../../../src/theme';
 import { amountChf } from '../../../src/lib/fx';
-import { LineChart, LineChartPoint } from '../../../src/components/LineChart';
+import { LineChart } from '../../../src/components/LineChart';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
 const INVESTMENT_CATEGORY_SLUG = 'investment';
-const MAX_MONTHLY_YEARS = 5;
-const CURRENT_YEAR = new Date().getFullYear();
+const MAX_MONTHS = 600; // 50 years
 
-interface YearProjection {
-  year: number;         // 1-indexed offset from today (year 1 = next 12 months)
-  calendarYear: number; // real calendar year, e.g. 2027
-  contributed: number;
+interface MonthlyProjectionPoint {
+  label: string;
   value: number;
+  contributed: number;
 }
 
-function projectYearly(
-  startingValue: number,
-  monthlyContribution: number,
-  annualRatePct: number,
-  years: number
-): YearProjection[] {
-  const monthlyRate = annualRatePct / 100 / 12;
-  let value = startingValue;
-  let contributed = startingValue;
-  const results: YearProjection[] = [];
-
-  for (let y = 1; y <= years; y++) {
-    for (let m = 0; m < 12; m++) {
-      value = value * (1 + monthlyRate) + monthlyContribution;
-      contributed += monthlyContribution;
-    }
-    results.push({ year: y, calendarYear: CURRENT_YEAR + y, contributed, value });
-  }
-  return results;
-}
-
-function projectMonthly(
+function projectMonthlySeries(
   startingValue: number,
   monthlyContribution: number,
   annualRatePct: number,
   months: number
-): { label: string; value: number }[] {
+): MonthlyProjectionPoint[] {
   const monthlyRate = annualRatePct / 100 / 12;
   let value = startingValue;
-  const results: { label: string; value: number }[] = [];
+  let contributed = startingValue;
+  const results: MonthlyProjectionPoint[] = [];
   const base = new Date();
 
   for (let i = 1; i <= months; i++) {
     value = value * (1 + monthlyRate) + monthlyContribution;
+    contributed += monthlyContribution;
     const d = new Date(base.getFullYear(), base.getMonth() + i, 1);
-    results.push({ label: `${getMonthsShort()[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`, value });
+    results.push({
+      label: `${getMonthsShort()[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`,
+      value,
+      contributed,
+    });
   }
   return results;
 }
@@ -84,68 +68,84 @@ function useInvestedSoFar(userId: string) {
   return invested;
 }
 
+/** Average of (income − expenses), in CHF, across every calendar month that
+ *  has at least one recorded transaction — the "Realizado" monthly rate. */
+function useRealizedMonthlyAverage(userId: string) {
+  const [state, setState] = useState<{ average: number; monthsCounted: number } | null>(null);
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    const res = await TxRepo.getAllTransactions(userId);
+    if (!res.ok) { setState({ average: 0, monthsCounted: 0 }); return; }
+
+    const netByPeriod = new Map<string, number>();
+    for (const tx of res.data) {
+      const period = tx.date.slice(0, 7); // 'YYYY-MM'
+      const signed = tx.type === 'income' ? amountChf(tx) : -amountChf(tx);
+      netByPeriod.set(period, (netByPeriod.get(period) ?? 0) + signed);
+    }
+
+    const nets = Array.from(netByPeriod.values());
+    const average = nets.length > 0 ? nets.reduce((s, n) => s + n, 0) / nets.length : 0;
+    setState({ average, monthsCounted: nets.length });
+  }, [userId]);
+
+  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  return state;
+}
+
 export default function ProjecoesScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
   const profile = user?.profile;
-  const investedSoFar = useInvestedSoFar(user?.id ?? '');
+  const userId = user?.id ?? '';
+
+  const investedSoFar = useInvestedSoFar(userId);
+  const realized = useRealizedMonthlyAverage(userId);
+  const { goals } = useGoals(userId);
+  const { categories } = useCategories(userId);
 
   const [initialPatrimony, setInitialPatrimony] = useState(String(profile?.net_worth ?? 0));
-  const [monthlyContribution, setMonthlyContribution] = useState(
-    String(profile?.monthly_income ? Math.round(profile.monthly_income * 0.2) : 500)
-  );
   const [annualRate, setAnnualRate] = useState('5');
-  const [years, setYears] = useState('10');
-  const [view, setView] = useState<'ano' | 'mes'>('ano');
+  const [months, setMonths] = useState('60');
 
-  const yearsNum = Math.max(1, Math.min(50, parseInt(years, 10) || 1));
-
-  // Year range filter for the yearly chart — defaults to the full simulated span.
-  const [fromYear, setFromYear] = useState(String(CURRENT_YEAR + 1));
-  const [toYear, setToYear] = useState(String(CURRENT_YEAR + yearsNum));
-
-  // Keep "Até" in sync when the simulated period shrinks below it.
-  useEffect(() => {
-    const maxYear = CURRENT_YEAR + yearsNum;
-    if (parseInt(toYear, 10) > maxYear) setToYear(String(maxYear));
-  }, [yearsNum]); // eslint-disable-line react-hooks/exhaustive-deps
+  const monthsNum = Math.max(1, Math.min(MAX_MONTHS, parseInt(months, 10) || 1));
+  const rate = parseFloat(annualRate.replace(',', '.')) || 0;
 
   const effectiveStartingValue = useMemo(() => {
     const other = parseFloat(initialPatrimony.replace(',', '.')) || 0;
     return other + (investedSoFar ?? 0);
   }, [initialPatrimony, investedSoFar]);
 
-  const mc = parseFloat(monthlyContribution.replace(',', '.')) || 0;
-  const rate = parseFloat(annualRate.replace(',', '.')) || 0;
+  // Goal-based monthly contribution: income goal minus every expense
+  // category's goal — what's left over if the plan is followed exactly.
+  const goalMonthlyContribution = useMemo(() => {
+    const expenseGoalsTotal = categories
+      .filter(c => c.type === 'expense')
+      .reduce((s, c) => s + (goals[c.slug] ?? 0), 0);
+    return (profile?.income_goal ?? 0) - expenseGoalsTotal;
+  }, [categories, goals, profile?.income_goal]);
 
-  const yearlyResults = useMemo(
-    () => projectYearly(effectiveStartingValue, mc, rate, yearsNum),
-    [effectiveStartingValue, mc, rate, yearsNum]
+  const realizedMonthlyContribution = realized?.average ?? 0;
+  const hasRealizedData = (realized?.monthsCounted ?? 0) > 0;
+
+  const goalSeries = useMemo(
+    () => projectMonthlySeries(effectiveStartingValue, goalMonthlyContribution, rate, monthsNum),
+    [effectiveStartingValue, goalMonthlyContribution, rate, monthsNum]
+  );
+  const realizedSeries = useMemo(
+    () => projectMonthlySeries(effectiveStartingValue, realizedMonthlyContribution, rate, monthsNum),
+    [effectiveStartingValue, realizedMonthlyContribution, rate, monthsNum]
   );
 
-  const fromYearNum = parseInt(fromYear, 10) || CURRENT_YEAR + 1;
-  const toYearNum = parseInt(toYear, 10) || CURRENT_YEAR + yearsNum;
+  const finalGoal = goalSeries[goalSeries.length - 1];
+  const finalRealized = realizedSeries[realizedSeries.length - 1];
 
-  const filteredYearlyResults = useMemo(
-    () => yearlyResults.filter(r => r.calendarYear >= fromYearNum && r.calendarYear <= toYearNum),
-    [yearlyResults, fromYearNum, toYearNum]
-  );
-
-  const monthlyMonthsToShow = Math.min(yearsNum, MAX_MONTHLY_YEARS) * 12;
-  const monthlyResults = useMemo(
-    () => projectMonthly(effectiveStartingValue, mc, rate, monthlyMonthsToShow),
-    [effectiveStartingValue, mc, rate, monthlyMonthsToShow]
-  );
-
-  // The result card reflects the end of the selected year range (or the
-  // full period if no filter narrows it).
-  const final = filteredYearlyResults[filteredYearlyResults.length - 1] ?? yearlyResults[yearlyResults.length - 1];
-
-  const chartData: LineChartPoint[] = view === 'ano'
-    ? filteredYearlyResults.map(r => ({ label: String(r.calendarYear), value: r.value }))
-    : monthlyResults.map(r => ({ label: r.label, value: r.value }));
+  const chartLabels = goalSeries.map(p => p.label);
 
   return (
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingBottom: 120 }}>
@@ -163,18 +163,32 @@ export default function ProjecoesScreen() {
         </View>
       </View>
 
-      {final && (
-        <View style={s.resultCard}>
-          <Text style={s.resultLabel}>{t('projections.estimatedWorthIn', { year: final.calendarYear })}</Text>
-          <Text style={s.resultValue}>{formatAmount(final.value, 0)}</Text>
-          <View style={s.resultRow}>
-            <Text style={s.resultSub}>{t('projections.totalContributed', { value: formatAmount(final.contributed, 0) })}</Text>
+      <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 16 }}>
+        {finalGoal && (
+          <View style={[s.resultCard, { flex: 1, borderColor: theme.gold }]}>
+            <View style={s.resultDotRow}>
+              <View style={[s.resultDot, { backgroundColor: theme.gold }]} />
+              <Text style={s.resultLabel}>{t('projections.curveGoal')}</Text>
+            </View>
+            <Text style={s.resultValue}>{formatAmount(finalGoal.value, 0)}</Text>
             <Text style={[s.resultSub, { color: theme.income }]}>
-              {t('projections.returns', { value: formatAmount(final.value - final.contributed, 0) })}
+              {t('projections.returns', { value: formatAmount(finalGoal.value - finalGoal.contributed, 0) })}
             </Text>
           </View>
-        </View>
-      )}
+        )}
+        {finalRealized && (
+          <View style={[s.resultCard, { flex: 1, borderColor: theme.income }]}>
+            <View style={s.resultDotRow}>
+              <View style={[s.resultDot, { backgroundColor: theme.income }]} />
+              <Text style={s.resultLabel}>{t('projections.curveRealized')}</Text>
+            </View>
+            <Text style={s.resultValue}>{formatAmount(finalRealized.value, 0)}</Text>
+            <Text style={[s.resultSub, { color: theme.income }]}>
+              {t('projections.returns', { value: formatAmount(finalRealized.value - finalRealized.contributed, 0) })}
+            </Text>
+          </View>
+        )}
+      </View>
 
       <View style={s.investedCard}>
         <Text style={s.investedLabel}>{t('projections.investedValue')}</Text>
@@ -192,66 +206,41 @@ export default function ProjecoesScreen() {
 
       <View style={s.formCard}>
         <Field label={t('projections.initialNetWorth')} value={initialPatrimony} onChangeText={setInitialPatrimony} />
-        <Field label={t('projections.monthlyContribution')} value={monthlyContribution} onChangeText={setMonthlyContribution} />
         <Field label={t('projections.annualReturn')} value={annualRate} onChangeText={setAnnualRate} />
-        <Field label={t('projections.period')} value={years} onChangeText={setYears} />
+        <Field label={t('projections.monthsToProject')} value={months} onChangeText={setMonths} />
         <Text style={s.formHint}>
           {t('projections.formHint', { value: formatAmount(effectiveStartingValue, 0) })}
         </Text>
+        <View style={s.contributionRow}>
+          <View style={[s.contributionDot, { backgroundColor: theme.gold }]} />
+          <Text style={s.contributionText}>
+            {t('projections.goalMonthlyContribution', { value: formatAmount(goalMonthlyContribution, 0) })}
+          </Text>
+        </View>
+        <View style={s.contributionRow}>
+          <View style={[s.contributionDot, { backgroundColor: theme.income }]} />
+          <Text style={s.contributionText}>
+            {hasRealizedData
+              ? t('projections.realizedMonthlyAverage', { value: formatAmount(realizedMonthlyContribution, 0) })
+              : t('projections.noRealizedData')}
+          </Text>
+        </View>
       </View>
 
       <View style={s.sectionHeaderRow}>
         <Text style={s.sectionTitle}>{t('projections.evolution')}</Text>
-        <View style={s.toggle}>
-          <TouchableOpacity
-            style={[s.toggleBtn, view === 'mes' && s.toggleBtnActive]}
-            onPress={() => setView('mes')}
-          >
-            <Text style={[s.toggleText, view === 'mes' && s.toggleTextActive]}>{t('projections.month')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[s.toggleBtn, view === 'ano' && s.toggleBtnActive]}
-            onPress={() => setView('ano')}
-          >
-            <Text style={[s.toggleText, view === 'ano' && s.toggleTextActive]}>{t('projections.year')}</Text>
-          </TouchableOpacity>
-        </View>
       </View>
-
-      {view === 'ano' && (
-        <View style={s.yearFilterRow}>
-          <Text style={s.yearFilterLabel}>{t('projections.from')}</Text>
-          <TextInput
-            style={s.yearFilterInput}
-            value={fromYear}
-            onChangeText={setFromYear}
-            keyboardType="number-pad"
-            maxLength={4}
-          />
-          <Text style={s.yearFilterLabel}>{t('projections.to')}</Text>
-          <TextInput
-            style={s.yearFilterInput}
-            value={toYear}
-            onChangeText={setToYear}
-            keyboardType="number-pad"
-            maxLength={4}
-          />
-        </View>
-      )}
-
-      {view === 'mes' && yearsNum > MAX_MONTHLY_YEARS && (
-        <Text style={s.monthlyNote}>
-          {t('projections.showingFirstYears', { count: MAX_MONTHLY_YEARS })}
-        </Text>
-      )}
 
       <View style={s.chartBox}>
         <LineChart
-          data={chartData}
+          labels={chartLabels}
+          series={[
+            { label: t('projections.curveGoal'), color: theme.gold, values: goalSeries.map(p => p.value) },
+            { label: t('projections.curveRealized'), color: theme.income, values: realizedSeries.map(p => p.value) },
+          ]}
           height={180}
-          color={theme.gold}
           dotBorderColor={theme.white}
-          scrollable={view === 'mes'}
+          scrollable
           minPointSpacing={40}
           axisLabelColor="#94A3B8"
           gridColor="rgba(11,18,32,0.08)"
@@ -285,13 +274,14 @@ const s = StyleSheet.create({
   subtitle: { fontSize: 14, color: theme.textSec, marginTop: 2 },
   eyeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center' },
   resultCard: {
-    marginHorizontal: 16, backgroundColor: theme.surface,
-    borderRadius: 14, borderWidth: 1, borderColor: theme.border, padding: 18,
+    backgroundColor: theme.surface,
+    borderRadius: 14, borderWidth: 1, padding: 14,
   },
-  resultLabel: { fontSize: 12, color: theme.textSec, marginBottom: 4 },
-  resultValue: { fontSize: 26, fontWeight: '800', color: theme.white, letterSpacing: -0.5, marginBottom: 10 },
-  resultRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  resultSub: { fontSize: 12, color: theme.textSec, fontWeight: '600' },
+  resultDotRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  resultDot: { width: 8, height: 8, borderRadius: 4 },
+  resultLabel: { fontSize: 12, color: theme.textSec, fontWeight: '700' },
+  resultValue: { fontSize: 19, fontWeight: '800', color: theme.white, letterSpacing: -0.4, marginBottom: 4 },
+  resultSub: { fontSize: 11, fontWeight: '600' },
   investedCard: {
     marginHorizontal: 16, marginTop: 10, backgroundColor: theme.surface,
     borderRadius: 14, borderWidth: 1, borderColor: theme.border, padding: 16,
@@ -311,27 +301,14 @@ const s = StyleSheet.create({
     color: theme.inputText, backgroundColor: theme.inputBg,
   },
   formHint: { fontSize: 11, color: theme.textSec, marginTop: 2, lineHeight: 16 },
+  contributionRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 },
+  contributionDot: { width: 7, height: 7, borderRadius: 3.5 },
+  contributionText: { fontSize: 11, color: theme.textSec, flex: 1, lineHeight: 15 },
   sectionHeaderRow: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     marginHorizontal: 16, marginTop: 18, marginBottom: 10,
   },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: theme.white, letterSpacing: -0.2 },
-  toggle: { flexDirection: 'row', backgroundColor: theme.surface, borderRadius: 8, padding: 2, borderWidth: 1, borderColor: theme.border },
-  toggleBtn: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 6 },
-  toggleBtnActive: { backgroundColor: theme.gold },
-  toggleText: { fontSize: 12, fontWeight: '600', color: theme.textSec },
-  toggleTextActive: { color: theme.bg },
-  yearFilterRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    marginHorizontal: 16, marginBottom: 10,
-  },
-  yearFilterLabel: { fontSize: 12, color: theme.textSec, fontWeight: '600' },
-  yearFilterInput: {
-    width: 66, borderWidth: 1, borderColor: theme.border, borderRadius: 8,
-    paddingHorizontal: 8, paddingVertical: 6, fontSize: 13, textAlign: 'center',
-    color: theme.inputText, backgroundColor: theme.inputBg,
-  },
-  monthlyNote: { fontSize: 11, color: theme.textSec, marginHorizontal: 16, marginBottom: 8 },
   chartBox: {
     marginHorizontal: 16, backgroundColor: theme.white, borderRadius: 14,
     padding: 16,

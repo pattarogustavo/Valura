@@ -7,10 +7,19 @@ export interface LineChartPoint {
   value: number;
 }
 
+export interface LineChartSeries {
+  label: string;
+  color: string;
+  /** One value per label — same length and order as the chart's `labels`. */
+  values: number[];
+}
+
 interface LineChartProps {
-  data: LineChartPoint[];
+  /** Shared x-axis labels. */
+  labels: string[];
+  /** One or more series plotted on the same shared y-axis scale. */
+  series: LineChartSeries[];
   height?: number;
-  color?: string;
   dotBorderColor?: string;
   formatValue?: (v: number) => string;
   /** If true, the chart scrolls horizontally instead of squeezing all points in. */
@@ -43,10 +52,19 @@ function formatCompact(v: number): string {
   return String(Math.round(v));
 }
 
+/** A single-series convenience wrapper — builds `labels`/`series` from a
+ *  flat list of {label, value} points, for callers with just one line. */
+export function toSingleSeries(data: LineChartPoint[], color: string, label = ''): { labels: string[]; series: LineChartSeries[] } {
+  return {
+    labels: data.map(d => d.label),
+    series: [{ label, color, values: data.map(d => d.value) }],
+  };
+}
+
 export function LineChart({
-  data,
+  labels,
+  series,
   height = 180,
-  color = theme.gold,
   dotBorderColor = theme.white,
   formatValue,
   scrollable = false,
@@ -60,55 +78,41 @@ export function LineChart({
     setMeasuredWidth(e.nativeEvent.layout.width);
   };
 
-  if (data.length === 0) return null;
+  if (labels.length === 0 || series.length === 0) return null;
 
   const plotAreaWidth = Math.max(0, measuredWidth - Y_AXIS_WIDTH);
   const contentWidth = scrollable
-    ? Math.max(plotAreaWidth, data.length * minPointSpacing)
+    ? Math.max(plotAreaWidth, labels.length * minPointSpacing)
     : plotAreaWidth;
 
   const chartH = height;
   const padding = 16;
 
-  const values = data.map(d => d.value);
-  const rawMax = Math.max(...values, 0);
-  const step = niceStep(rawMax / 4);
+  const allValues = series.flatMap(s => s.values);
+  const rawMax = Math.max(...allValues, 0);
+  const rawMin = Math.min(...allValues, 0);
+  const step = niceStep((rawMax - Math.min(0, rawMin)) / 4);
   const axisMax = Math.ceil(rawMax / step) * step || step;
   const gridValues = [0, 1, 2, 3, 4].map(i => (axisMax / 4) * i).reverse();
 
-  const points = data.map((d, i) => {
-    const x = data.length === 1
-      ? contentWidth / 2
-      : padding + (i / (data.length - 1)) * (contentWidth - padding * 2);
-    const y = chartH - padding - (d.value / (axisMax || 1)) * (chartH - padding * 2);
-    return { x, y, ...d };
-  });
+  const xFor = (i: number) => labels.length === 1
+    ? contentWidth / 2
+    : padding + (i / (labels.length - 1)) * (contentWidth - padding * 2);
+  const yFor = (v: number) => chartH - padding - (v / (axisMax || 1)) * (chartH - padding * 2);
 
-  const segments = points.slice(1).map((p2, i) => {
-    const p1 = points[i];
-    const dx = p2.x - p1.x;
-    const dy = p2.y - p1.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    const angle = Math.atan2(dy, dx) * (180 / Math.PI);
-    const midX = (p1.x + p2.x) / 2;
-    const midY = (p1.y + p2.y) / 2;
-    return {
-      key: `seg-${i}`,
-      left: midX - dist / 2,
-      top: midY - LINE_THICKNESS / 2,
-      width: dist,
-      angle,
-    };
-  });
+  const seriesPoints = series.map(s => ({
+    ...s,
+    points: s.values.map((v, i) => ({ x: xFor(i), y: yFor(v), value: v })),
+  }));
 
-  const labelStep = Math.max(1, Math.ceil(data.length / 8));
+  const labelStep = Math.max(1, Math.ceil(labels.length / 8));
 
   const plot = (
     <View style={{ width: contentWidth || '100%' }}>
       <View style={{ width: contentWidth || '100%', height: chartH }}>
         {/* Gridlines */}
         {gridValues.map((v, i) => {
-          const y = chartH - padding - (v / (axisMax || 1)) * (chartH - padding * 2);
+          const y = yFor(v);
           return (
             <View
               key={`grid-${i}`}
@@ -120,24 +124,34 @@ export function LineChart({
           );
         })}
 
-        {segments.map(seg => (
+        {seriesPoints.map(s => s.points.slice(1).map((p2, i) => {
+          const p1 = s.points[i];
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+          const midX = (p1.x + p2.x) / 2;
+          const midY = (p1.y + p2.y) / 2;
+          return (
+            <View
+              key={`${s.label}-seg-${i}`}
+              style={{
+                position: 'absolute',
+                left: midX - dist / 2,
+                top: midY - LINE_THICKNESS / 2,
+                width: dist,
+                height: LINE_THICKNESS,
+                backgroundColor: s.color,
+                borderRadius: LINE_THICKNESS / 2,
+                transform: [{ rotate: `${angle}deg` }],
+              }}
+            />
+          );
+        }))}
+
+        {seriesPoints.map(s => s.points.map((p, i) => (
           <View
-            key={seg.key}
-            style={{
-              position: 'absolute',
-              left: seg.left,
-              top: seg.top,
-              width: seg.width,
-              height: LINE_THICKNESS,
-              backgroundColor: color,
-              borderRadius: LINE_THICKNESS / 2,
-              transform: [{ rotate: `${seg.angle}deg` }],
-            }}
-          />
-        ))}
-        {points.map((p, i) => (
-          <View
-            key={`dot-${i}`}
+            key={`${s.label}-dot-${i}`}
             style={{
               position: 'absolute',
               left: p.x - DOT_RADIUS,
@@ -145,19 +159,19 @@ export function LineChart({
               width: DOT_RADIUS * 2,
               height: DOT_RADIUS * 2,
               borderRadius: DOT_RADIUS,
-              backgroundColor: color,
+              backgroundColor: s.color,
               borderWidth: 2,
               borderColor: dotBorderColor,
             }}
           />
-        ))}
+        )))}
       </View>
 
       <View style={{ width: contentWidth || '100%', height: 18 }}>
-        {points.map((p, i) => (
-          <View key={`lbl-${i}`} style={{ position: 'absolute', left: p.x - 20, width: 40, alignItems: 'center' }}>
+        {labels.map((label, i) => (
+          <View key={`lbl-${i}`} style={{ position: 'absolute', left: xFor(i) - 20, width: 40, alignItems: 'center' }}>
             {i % labelStep === 0 && (
-              <Text style={[s.axisLabel, { color: axisLabelColor }]} numberOfLines={1}>{p.label}</Text>
+              <Text style={[s.axisLabel, { color: axisLabelColor }]} numberOfLines={1}>{label}</Text>
             )}
           </View>
         ))}
@@ -166,31 +180,43 @@ export function LineChart({
   );
 
   return (
-    <View onLayout={onLayout} style={{ flexDirection: 'row' }}>
-      {/* Y axis labels */}
-      <View style={{ width: Y_AXIS_WIDTH, height: chartH }}>
-        {gridValues.map((v, i) => {
-          const y = chartH - padding - (v / (axisMax || 1)) * (chartH - padding * 2);
-          return (
-            <Text
-              key={`ylbl-${i}`}
-              style={[s.yAxisLabel, { color: axisLabelColor, top: y - 6 }]}
-            >
-              {formatValue ? formatValue(v) : formatCompact(v)}
-            </Text>
-          );
-        })}
-      </View>
-
-      {measuredWidth > 0 && (
-        scrollable ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {plot}
-          </ScrollView>
-        ) : (
-          plot
-        )
+    <View>
+      {series.length > 1 && (
+        <View style={s.legendRow}>
+          {series.map(s2 => (
+            <View key={s2.label} style={s.legendItem}>
+              <View style={[s.legendDot, { backgroundColor: s2.color }]} />
+              <Text style={[s.legendText, { color: axisLabelColor }]}>{s2.label}</Text>
+            </View>
+          ))}
+        </View>
       )}
+      <View onLayout={onLayout} style={{ flexDirection: 'row' }}>
+        {/* Y axis labels */}
+        <View style={{ width: Y_AXIS_WIDTH, height: chartH }}>
+          {gridValues.map((v, i) => {
+            const y = yFor(v);
+            return (
+              <Text
+                key={`ylbl-${i}`}
+                style={[s.yAxisLabel, { color: axisLabelColor, top: y - 6 }]}
+              >
+                {formatValue ? formatValue(v) : formatCompact(v)}
+              </Text>
+            );
+          })}
+        </View>
+
+        {measuredWidth > 0 && (
+          scrollable ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {plot}
+            </ScrollView>
+          ) : (
+            plot
+          )
+        )}
+      </View>
     </View>
   );
 }
@@ -198,4 +224,8 @@ export function LineChart({
 const s = StyleSheet.create({
   axisLabel: { fontSize: 9, marginTop: 4 },
   yAxisLabel: { position: 'absolute', fontSize: 10, fontWeight: '600', right: 8 },
+  legendRow: { flexDirection: 'row', gap: 14, marginBottom: 10, paddingLeft: Y_AXIS_WIDTH },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  legendDot: { width: 8, height: 8, borderRadius: 4 },
+  legendText: { fontSize: 11, fontWeight: '600' },
 });

@@ -131,7 +131,14 @@
     "year": "Year",
     "from": "From:",
     "to": "To:",
-    "showingFirstYears": "Showing the first {{count}} years in monthly detail."
+    "showingFirstYears": "Showing the first {{count}} years in monthly detail.",
+    "monthsToProject": "Months to project",
+    "curveGoal": "Goal",
+    "curveRealized": "Actual",
+    "estimatedWorthAfter": "Estimated net worth after {{months}} months",
+    "goalMonthlyContribution": "Goal monthly contribution: {{value}}",
+    "realizedMonthlyAverage": "Realized monthly average: {{value}}",
+    "noRealizedData": "Not enough recorded months yet to calculate a realized average."
   },
   "addTransaction": {
     "newTitle": "New transaction",

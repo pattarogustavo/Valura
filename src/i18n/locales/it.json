@@ -131,7 +131,14 @@
     "year": "Anno",
     "from": "Da:",
     "to": "A:",
-    "showingFirstYears": "Mostra i primi {{count}} anni in dettaglio mensile."
+    "showingFirstYears": "Mostra i primi {{count}} anni in dettaglio mensile.",
+    "monthsToProject": "Mesi da proiettare",
+    "curveGoal": "Obiettivo",
+    "curveRealized": "Reale",
+    "estimatedWorthAfter": "Patrimonio stimato dopo {{months}} mesi",
+    "goalMonthlyContribution": "Contributo mensile obiettivo: {{value}}",
+    "realizedMonthlyAverage": "Media mensile reale: {{value}}",
+    "noRealizedData": "Non ci sono ancora abbastanza mesi registrati per calcolare la media reale."
   },
   "addTransaction": {
     "newTitle": "Nuova transazione",
