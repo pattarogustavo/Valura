@@ -1,4 +1,5 @@
 import 'react-native-url-polyfill/auto';
+import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../types';
@@ -20,6 +21,20 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON, {
     persistSession:     true,
     detectSessionInUrl: false,   // required for React Native
   },
+});
+
+// Required by Supabase for React Native: without this, token auto-refresh
+// keeps trying to run while the app is backgrounded, which can leave the
+// auth client's internal lock stuck when the app comes back to the
+// foreground — the next sign-in call then hangs forever (fixed by a
+// force-quit + relaunch, which is exactly the symptom this prevents).
+// See: https://supabase.com/docs/guides/auth/quickstarts/react-native
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') {
+    supabase.auth.startAutoRefresh();
+  } else {
+    supabase.auth.stopAutoRefresh();
+  }
 });
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
