@@ -9,8 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
-import { useBudget, useCategories } from '../../../src/hooks/useBudget';
-import { theme, getMonthsFull } from '../../../src/theme';
+import { useGoals, useCategories } from '../../../src/hooks/useBudget';
+import { theme } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
 import { AddCategoryModal } from '../../../src/components/AddCategoryModal';
@@ -19,32 +19,33 @@ import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 const now = new Date();
 const CY = now.getFullYear();
 const CM = now.getMonth();
-const monthYear = `${CY}-${String(CM + 1).padStart(2, '0')}`;
 
-export default function OrcamentoScreen() {
+export default function GoalsScreen() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
   const userId = user!.id;
 
   const { transactions, loading: txLoading, refresh: refreshTx } = useTransactions({ userId, year: CY, month: CM });
-  const { budget, loading: budLoading, updateBudget, refresh: refreshBudget } = useBudget(userId, monthYear);
+  const { goals, loading: goalsLoading, updateGoal, refresh: refreshGoals } = useGoals(userId);
   const { categories, loading: catLoading, refresh: refreshCategories, addCategory } = useCategories(userId);
   const [addingCategory, setAddingCategory] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       refreshTx();
-      refreshBudget();
+      refreshGoals();
       refreshCategories();
-    }, [refreshTx, refreshBudget, refreshCategories])
+    }, [refreshTx, refreshGoals, refreshCategories])
   );
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftValue, setDraftValue] = useState('');
+  const [editingIncome, setEditingIncome] = useState(false);
+  const [incomeDraft, setIncomeDraft] = useState('');
 
-  const loading = txLoading || budLoading || catLoading;
+  const loading = txLoading || goalsLoading || catLoading;
 
   const spentByCategory = useMemo(() => {
     const map = new Map<string, number>();
@@ -56,20 +57,33 @@ export default function OrcamentoScreen() {
 
   const expenseCategories = categories.filter(c => c.type === 'expense');
 
-  const totalBudget = Object.values(budget).reduce((s, v) => s + v, 0);
+  const totalGoal = Object.values(goals).reduce((s, v) => s + v, 0);
   const totalSpent = Array.from(spentByCategory.values()).reduce((s, v) => s + v, 0);
-  const totalPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+  const totalPct = totalGoal > 0 ? Math.round((totalSpent / totalGoal) * 100) : 0;
+  const incomeGoal = user?.profile?.income_goal ?? 0;
 
   const startEditing = (catId: string) => {
     setEditingId(catId);
-    setDraftValue(budget[catId] ? String(budget[catId]) : '');
+    setDraftValue(goals[catId] ? String(goals[catId]) : '');
   };
 
   const commitEdit = async (catId: string) => {
     const amount = parseFloat(draftValue.replace(',', '.')) || 0;
     setEditingId(null);
     Keyboard.dismiss();
-    await updateBudget({ cat_id: catId, amount, month_year: monthYear });
+    await updateGoal({ cat_id: catId, amount });
+  };
+
+  const startEditingIncome = () => {
+    setEditingIncome(true);
+    setIncomeDraft(incomeGoal ? String(incomeGoal) : '');
+  };
+
+  const commitIncome = async () => {
+    const amount = parseFloat(incomeDraft.replace(',', '.')) || 0;
+    setEditingIncome(false);
+    Keyboard.dismiss();
+    await updateProfile({ income_goal: amount });
   };
 
   if (loading) {
@@ -84,10 +98,7 @@ export default function OrcamentoScreen() {
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingBottom: 120 }}>
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.titleRow}>
-          <View>
-            <Text style={s.title}>{t('budget.title')}</Text>
-            <Text style={s.subtitle}>{getMonthsFull()[CM]} {CY}</Text>
-          </View>
+          <Text style={s.title}>{t('goals.title')}</Text>
           <TouchableOpacity style={s.eyeBtn} onPress={toggle}>
             {hidden
               ? <EyeOffIcon size={16} color={theme.gold} />
@@ -96,41 +107,65 @@ export default function OrcamentoScreen() {
         </View>
       </View>
 
+      <View style={s.incomeCard}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.summaryLabel}>{t('goals.incomeGoal')}</Text>
+          <Text style={s.incomeHint}>{t('goals.incomeGoalHint')}</Text>
+        </View>
+        {editingIncome ? (
+          <TextInput
+            style={s.input}
+            value={incomeDraft}
+            onChangeText={setIncomeDraft}
+            keyboardType="decimal-pad"
+            autoFocus
+            onBlur={commitIncome}
+            onSubmitEditing={commitIncome}
+            placeholder="0"
+            placeholderTextColor={theme.textTer}
+          />
+        ) : (
+          <TouchableOpacity onPress={startEditingIncome}>
+            <Text style={s.incomeValue}>{formatAmount(incomeGoal, 0)}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
       <View style={s.summaryCard}>
         <View style={s.summaryTopRow}>
-          <Text style={s.summaryLabel}>{t('budget.totalBudgeted')}</Text>
-          {totalBudget > 0 && (
+          <Text style={s.summaryLabel}>{t('goals.totalBudgeted')}</Text>
+          {totalGoal > 0 && (
             <Text style={[s.summaryPct, totalPct > 100 && s.summaryPctOver]}>{totalPct}%</Text>
           )}
         </View>
-        <Text style={s.summaryValue}>{formatAmount(totalBudget, 0)}</Text>
+        <Text style={s.summaryValue}>{formatAmount(totalGoal, 0)}</Text>
         <View style={s.barTrack}>
           <View
             style={[
               s.barFill,
               {
-                width: `${totalBudget > 0 ? Math.min(100, (totalSpent / totalBudget) * 100) : 0}%`,
-                backgroundColor: totalSpent > totalBudget && totalBudget > 0 ? theme.danger : theme.gold,
+                width: `${totalGoal > 0 ? Math.min(100, (totalSpent / totalGoal) * 100) : 0}%`,
+                backgroundColor: totalSpent > totalGoal && totalGoal > 0 ? theme.danger : theme.gold,
               },
             ]}
           />
         </View>
         <Text style={s.summaryHint}>
-          {t('budget.spentOf', { spent: formatAmount(totalSpent, 0), total: formatAmount(totalBudget, 0) })}
+          {t('goals.spentOf', { spent: formatAmount(totalSpent, 0), total: formatAmount(totalGoal, 0) })}
         </Text>
       </View>
 
-      <Text style={s.sectionTitle}>{t('budget.categoryGoals')}</Text>
+      <Text style={s.sectionTitle}>{t('goals.categoryGoals')}</Text>
 
       {expenseCategories.length === 0 ? (
         <View style={s.emptyBox}>
-          <Text style={s.emptyText}>{t('budget.noExpenseCategories')}</Text>
+          <Text style={s.emptyText}>{t('goals.noExpenseCategories')}</Text>
         </View>
       ) : (
         <View style={{ gap: 10, paddingHorizontal: 16 }}>
           {expenseCategories.map(cat => {
             const spent = spentByCategory.get(cat.slug) ?? 0;
-            const goal = budget[cat.slug] ?? 0;
+            const goal = goals[cat.slug] ?? 0;
             const pct = goal > 0 ? Math.round((spent / goal) * 100) : 0;
             const barWidthPct = Math.min(100, pct);
             const over = goal > 0 && spent > goal;
@@ -144,7 +179,7 @@ export default function OrcamentoScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={s.catLabel}>{categoryLabel(t, cat)}</Text>
                     <Text style={s.catSpent}>
-                      {goal > 0 ? t('budget.spentOf', { spent: formatAmount(spent, 0), total: formatAmount(goal, 0) }) : `${formatAmount(spent, 0)} ${t('budget.spentLabel')}`}
+                      {goal > 0 ? t('goals.spentOf', { spent: formatAmount(spent, 0), total: formatAmount(goal, 0) }) : `${formatAmount(spent, 0)} ${t('goals.spentLabel')}`}
                       {goal > 0 && (
                         <Text style={over ? s.catPctOver : s.catPct}> · {pct}%</Text>
                       )}
@@ -165,7 +200,7 @@ export default function OrcamentoScreen() {
                     />
                   ) : (
                     <TouchableOpacity onPress={() => startEditing(cat.slug)}>
-                      <Text style={s.editLink}>{goal > 0 ? t('budget.edit') : t('budget.set')}</Text>
+                      <Text style={s.editLink}>{goal > 0 ? t('goals.edit') : t('goals.set')}</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -205,10 +240,16 @@ const s = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.bg },
   scroll: { flex: 1, backgroundColor: theme.bg },
   header: { padding: 20, paddingBottom: 12 },
-  titleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 28, fontWeight: '800', color: theme.white, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, color: theme.textSec, marginTop: 2 },
+  incomeCard: {
+    marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 14,
+    borderWidth: 1, borderColor: theme.border, padding: 16, marginBottom: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+  },
+  incomeHint: { fontSize: 11, color: theme.textTer, marginTop: 2 },
+  incomeValue: { fontSize: 17, fontWeight: '800', color: theme.income },
   summaryCard: {
     marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 14,
     borderWidth: 1, borderColor: theme.border, padding: 16, marginBottom: 8,

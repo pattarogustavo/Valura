@@ -77,7 +77,8 @@
     "summary": "Resumen",
     "analysis": "Análisis",
     "budget": "Presupuesto",
-    "projections": "Proyecciones"
+    "projections": "Proyecciones",
+    "goals": "Metas"
   },
   "summary": {
     "greeting": "Buenos días, {{name}}",
@@ -265,5 +266,17 @@
     "addButton": "+ Nueva categoría",
     "errorEmptyName": "Primero ponle un nombre a la categoría.",
     "errorSaveMessage": "No se pudo crear la categoría. Inténtalo de nuevo."
+  },
+  "goals": {
+    "title": "Metas",
+    "incomeGoal": "Meta de ingreso mensual",
+    "incomeGoalHint": "Cuánto quieres ganar cada mes",
+    "totalBudgeted": "META TOTAL",
+    "spentOf": "Gastado: {{spent}} de {{total}}",
+    "categoryGoals": "Metas por categoría",
+    "noExpenseCategories": "Aún no hay categorías de gasto configuradas.",
+    "spentLabel": "gastado",
+    "edit": "Editar",
+    "set": "Definir"
   }
 }

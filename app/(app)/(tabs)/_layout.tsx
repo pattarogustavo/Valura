@@ -43,7 +43,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="orcamento"
           options={{
-            title: t('tabs.budget'),
+            title: t('tabs.goals'),
             tabBarIcon: ({ color }) => <TargetIcon size={22} color={color} />,
           }}
         />

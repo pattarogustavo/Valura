@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import * as BudgetRepo from '../repositories/budget.repository';
+import * as GoalsRepo  from '../repositories/goals.repository';
 import * as CatRepo    from '../repositories/category.repository';
-import type { BudgetMap, Category, MonthlySnapshot, UpsertBudgetInput } from '../types';
+import type { BudgetMap, GoalMap, Category, MonthlySnapshot, UpsertBudgetInput, UpsertGoalInput } from '../types';
 
 // ─── useBudget ────────────────────────────────────────────────────────────────
 
@@ -67,6 +68,63 @@ export function useBudget(
   }, [userId, load]);
 
   return { budget, loading, error, updateBudget, refresh: load };
+}
+
+// ─── useGoals (fixed per-category spending goals, replaces monthly budgets) ───
+
+interface UseGoalsReturn {
+  goals:       GoalMap;
+  loading:     boolean;
+  error:       string | null;
+  updateGoal:  (input: UpsertGoalInput) => Promise<void>;
+  refresh:     () => Promise<void>;
+}
+
+export function useGoals(userId: string): UseGoalsReturn {
+  const [goals,   setGoals]   = useState<GoalMap>({});
+  const [loading, setLoading] = useState(true);
+  const [error,   setError]   = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const result = await GoalsRepo.getGoals(userId);
+    if (result.ok) {
+      setGoals(result.data);
+      setError(null);
+    } else {
+      setError(result.error);
+    }
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  // ── Real-time subscription: keeps every screen using this hook in sync
+  //    whenever a goal changes anywhere else (e.g. another tab). ────────────
+  useEffect(() => {
+    const channel = supabase
+      .channel(`goals:${userId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'goals', filter: `user_id=eq.${userId}` },
+        () => { load(); }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [userId, load]);
+
+  const updateGoal = useCallback(async (input: UpsertGoalInput) => {
+    // Optimistic update
+    setGoals(prev => ({ ...prev, [input.cat_id]: input.amount }));
+    const result = await GoalsRepo.upsertGoal(userId, input);
+    if (!result.ok) {
+      await load(); // rollback
+      setError(result.error);
+    }
+  }, [userId, load]);
+
+  return { goals, loading, error, updateGoal, refresh: load };
 }
 
 // ─── useCategories ────────────────────────────────────────────────────────────

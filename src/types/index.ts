@@ -8,6 +8,9 @@ export interface Profile {
   monthly_income: number;
   net_worth: number;
   onboarded: boolean;
+  /** Monthly income goal set by the user in Goals (distinct from
+   *  `monthly_income`, which is not currently editable anywhere). */
+  income_goal: number;
   created_at: string;
   updated_at: string;
 }
@@ -75,7 +78,12 @@ export type UpsertBudgetInput = {
   month_year: string;
 };
 
-export type UpdateProfileInput = Partial<Pick<Profile, 'display_name' | 'avatar_url' | 'currency_code' | 'monthly_income' | 'net_worth' | 'onboarded'>>;
+export type UpsertGoalInput = {
+  cat_id: string;
+  amount: number;
+};
+
+export type UpdateProfileInput = Partial<Pick<Profile, 'display_name' | 'avatar_url' | 'currency_code' | 'monthly_income' | 'net_worth' | 'onboarded' | 'income_goal'>>;
 
 // ─── AUTH TYPES ───────────────────────────────────────────────────────────────
 
@@ -110,6 +118,11 @@ export type Result<T> =
 
 // key = cat_id, value = planned amount
 export type BudgetMap = Record<string, number>;
+
+// ─── GOALS (fixed, non-monthly spending target per category) ─────────────────
+
+// key = cat_id, value = goal amount — same month every month until changed
+export type GoalMap = Record<string, number>;
 
 // ─── SUBSCRIPTION ─────────────────────────────────────────────────────────────
 

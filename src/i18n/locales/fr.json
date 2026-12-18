@@ -77,7 +77,8 @@
     "summary": "Résumé",
     "analysis": "Analyse",
     "budget": "Budget",
-    "projections": "Projections"
+    "projections": "Projections",
+    "goals": "Objectifs"
   },
   "summary": {
     "greeting": "Bonjour, {{name}}",
@@ -265,5 +266,17 @@
     "addButton": "+ Nouvelle catégorie",
     "errorEmptyName": "Donnez d'abord un nom à la catégorie.",
     "errorSaveMessage": "Impossible de créer la catégorie. Réessayez."
+  },
+  "goals": {
+    "title": "Objectifs",
+    "incomeGoal": "Objectif de revenu mensuel",
+    "incomeGoalHint": "Ce que vous voulez gagner chaque mois",
+    "totalBudgeted": "OBJECTIF TOTAL",
+    "spentOf": "Dépensé : {{spent}} sur {{total}}",
+    "categoryGoals": "Objectifs par catégorie",
+    "noExpenseCategories": "Aucune catégorie de dépense configurée pour l'instant.",
+    "spentLabel": "dépensé",
+    "edit": "Modifier",
+    "set": "Définir"
   }
 }

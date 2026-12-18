@@ -77,7 +77,8 @@
     "summary": "Summary",
     "analysis": "Analysis",
     "budget": "Budget",
-    "projections": "Projections"
+    "projections": "Projections",
+    "goals": "Goals"
   },
   "summary": {
     "greeting": "Good morning, {{name}}",
@@ -265,5 +266,17 @@
     "addButton": "+ New category",
     "errorEmptyName": "Give the category a name first.",
     "errorSaveMessage": "Couldn't create the category. Try again."
+  },
+  "goals": {
+    "title": "Goals",
+    "incomeGoal": "Monthly income goal",
+    "incomeGoalHint": "What you want to earn each month",
+    "totalBudgeted": "TOTAL GOAL",
+    "spentOf": "Spent: {{spent}} of {{total}}",
+    "categoryGoals": "Category goals",
+    "noExpenseCategories": "No expense categories set up yet.",
+    "spentLabel": "spent",
+    "edit": "Edit",
+    "set": "Set"
   }
 }

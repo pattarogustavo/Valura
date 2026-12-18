@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
-import { useBudget, useCategories } from '../../../src/hooks/useBudget';
+import { useGoals, useCategories } from '../../../src/hooks/useBudget';
 import { theme, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
 import { MonthSelector } from '../../../src/components/MonthSelector';
@@ -23,11 +23,10 @@ export default function AnaliseScreen() {
 
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
-  const monthYear = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
 
   const { transactions, loading: txLoading, refresh: refreshTx } = useTransactions({ userId, year: viewYear, month: viewMonth });
   const { categories, loading: catLoading, refresh: refreshCategories } = useCategories(userId);
-  const { budget, loading: budLoading, refresh: refreshBudget } = useBudget(userId, monthYear);
+  const { goals: budget, loading: budLoading, refresh: refreshBudget } = useGoals(userId);
 
   useFocusEffect(
     useCallback(() => {

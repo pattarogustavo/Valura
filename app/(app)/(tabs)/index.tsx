@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth }         from '../../../src/context/AuthContext';
 import { usePrivacy }      from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
-import { useBudget }       from '../../../src/hooks/useBudget';
+import { useGoals }        from '../../../src/hooks/useBudget';
 import { useCategories }   from '../../../src/hooks/useBudget';
 import { theme, fCHF, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
@@ -33,10 +33,9 @@ export default function SummaryScreen() {
   const isCurrentMonth = viewYear === now.getFullYear() && viewMonth === now.getMonth();
 
   const userId = user?.id ?? '';
-  const monthYear = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
 
   const { transactions, loading: txLoading, refresh: refreshTx, deleteTransaction } = useTransactions({ userId, year: viewYear, month: viewMonth });
-  const { budget, loading: budLoading, refresh: refreshBudget } = useBudget(userId, monthYear);
+  const { goals: budget, loading: budLoading, refresh: refreshBudget } = useGoals(userId);
   const { categories, loading: catLoading, refresh: refreshCategories } = useCategories(userId);
 
   useFocusEffect(

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { supabase } from '../lib/supabase';
 import * as AuthService from '../services/auth.service';
 import * as SubscriptionService from '../services/subscription.service';
-import type { AuthUser, AuthState } from '../types';
+import type { AuthUser, AuthState, UpdateProfileInput } from '../types';
 
 // ─── CONTEXT SHAPE ────────────────────────────────────────────────────────────
 
@@ -12,6 +12,7 @@ interface AuthContextValue extends AuthState {
   signInWithApple:    () => Promise<{ error?: string }>;
   signOut:            () => Promise<void>;
   refreshUser:        () => Promise<void>;
+  updateProfile:      (input: UpdateProfileInput) => Promise<{ error?: string }>;
   sendPasswordReset:  (email: string) => Promise<{ error?: string }>;
   updatePassword:     (newPassword: string) => Promise<{ error?: string }>;
   deleteAccount:      () => Promise<{ error?: string }>;
@@ -119,6 +120,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(user);
   }, []);
 
+  const updateProfile = useCallback(async (input: UpdateProfileInput) => {
+    if (!state.user) return { error: 'not_authenticated' };
+    const result = await AuthService.updateProfile(state.user.id, input);
+    if (result.ok) {
+      await refreshUser();
+      return {};
+    }
+    return { error: result.error };
+  }, [state.user, refreshUser]);
+
   const sendPasswordReset = useCallback(async (email: string) => {
     const result = await AuthService.sendPasswordReset(email);
     if (result.ok) return {};
@@ -148,6 +159,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInWithApple,
       signOut,
       refreshUser,
+      updateProfile,
       sendPasswordReset,
       updatePassword,
       deleteAccount,
