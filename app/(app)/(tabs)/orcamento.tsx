@@ -11,6 +11,7 @@ import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget, useCategories } from '../../../src/hooks/useBudget';
 import { theme, getMonthsFull } from '../../../src/theme';
+import { categoryLabel } from '../../../src/i18n';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -139,7 +140,7 @@ export default function OrcamentoScreen() {
                     <CategoryIcon slug={cat.slug} size={16} color={cat.color} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.catLabel}>{cat.label}</Text>
+                    <Text style={s.catLabel}>{categoryLabel(t, cat)}</Text>
                     <Text style={s.catSpent}>
                       {goal > 0 ? t('budget.spentOf', { spent: formatAmount(spent, 0), total: formatAmount(goal, 0) }) : `${formatAmount(spent, 0)} ${t('budget.spentLabel')}`}
                       {goal > 0 && (

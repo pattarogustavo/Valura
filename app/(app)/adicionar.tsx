@@ -10,6 +10,7 @@ import { useAuth } from '../../src/context/AuthContext';
 import { useTransactions } from '../../src/hooks/useTransactions';
 import { useCategories } from '../../src/hooks/useBudget';
 import { theme } from '../../src/theme';
+import { categoryLabel } from '../../src/i18n';
 import { DatePickerField } from '../../src/components/DatePickerField';
 import { CategoryIcon } from '../../src/components/CategoryIcon';
 import type { Transaction } from '../../src/types';
@@ -175,7 +176,7 @@ export default function AdicionarScreen() {
             >
               <CategoryIcon slug={cat.slug} size={16} color={catId === cat.slug ? theme.gold : cat.color} />
               <Text style={[s.catChipLabel, catId === cat.slug && s.catChipLabelActive]} numberOfLines={1}>
-                {cat.label}
+                {categoryLabel(t, cat)}
               </Text>
             </TouchableOpacity>
           ))}

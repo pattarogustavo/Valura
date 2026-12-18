@@ -13,8 +13,9 @@ import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget }       from '../../../src/hooks/useBudget';
 import { useCategories }   from '../../../src/hooks/useBudget';
 import { theme, fCHF, getMonthsFull } from '../../../src/theme';
+import { categoryLabel } from '../../../src/i18n';
 import { MonthSelector } from '../../../src/components/MonthSelector';
-import { BellIcon, SettingsIcon, EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
+import { SettingsIcon, EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
 import { SwipeableRow } from '../../../src/components/SwipeableRow';
 
@@ -93,9 +94,6 @@ export default function SummaryScreen() {
                 ? <EyeOffIcon size={16} color={theme.gold} />
                 : <EyeIcon size={16} color={theme.gold} />}
             </TouchableOpacity>
-            <View style={s.bellBtn}>
-              <BellIcon size={16} color={theme.gold} />
-            </View>
             <TouchableOpacity style={s.bellBtn} onPress={() => router.push('/(app)/configuracoes')}>
               <SettingsIcon size={16} color={theme.gold} />
             </TouchableOpacity>
@@ -161,7 +159,7 @@ export default function SummaryScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={s.txDesc}>{tx.description}</Text>
-                <Text style={s.txMeta}>{cat?.label} · {tx.date.slice(8)}/{tx.date.slice(5, 7)}</Text>
+                <Text style={s.txMeta}>{categoryLabel(t, cat)} · {tx.date.slice(8)}/{tx.date.slice(5, 7)}</Text>
               </View>
               <Text style={[s.txAmount, { color: tx.type === 'income' ? theme.income : theme.expense }]}>
                 {tx.type === 'income' ? '+' : '-'}{formatAmount(tx.amount)}

@@ -74,4 +74,20 @@ export function getCurrentLanguage(): SupportedLanguage {
   return (i18n.language?.split('-')[0] as SupportedLanguage) ?? DEFAULT_LANGUAGE;
 }
 
+/**
+ * Translates a category's display name. System (default) categories are
+ * looked up by their stable `slug` under the `categories` namespace, so
+ * they follow the active language. A custom category the user created
+ * has no translation entry, so its own stored `label` is used as-is.
+ */
+export function categoryLabel(
+  t: (key: string) => string,
+  category?: { slug: string; label: string } | null
+): string {
+  if (!category) return '';
+  const key = `categories.${category.slug}`;
+  const translated = t(key);
+  return translated === key ? category.label : translated;
+}
+
 export default i18n;

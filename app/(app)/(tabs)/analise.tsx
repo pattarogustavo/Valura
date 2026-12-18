@@ -8,6 +8,7 @@ import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useBudget, useCategories } from '../../../src/hooks/useBudget';
 import { theme, getMonthsFull } from '../../../src/theme';
+import { categoryLabel } from '../../../src/i18n';
 import { MonthSelector } from '../../../src/components/MonthSelector';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -59,7 +60,7 @@ export default function AnaliseScreen() {
         return {
           catId,
           amount,
-          label: cat?.label ?? catId,
+          label: cat ? categoryLabel(t, cat) : catId,
           color: cat?.color ?? theme.gold,
           pct: totalExpense > 0 ? Math.round((amount / totalExpense) * 100) : 0,
           goal,
@@ -69,7 +70,7 @@ export default function AnaliseScreen() {
       .sort((a, b) => b.amount - a.amount);
 
     return { byCategory, totalExpense, totalIncome };
-  }, [transactions, categories, budget]);
+  }, [transactions, categories, budget, t]);
 
   if (!user || loading) {
     return (

@@ -240,5 +240,21 @@
     "S",
     "S"
   ],
-  "dateFormat": "{{day}} de {{month}} de {{year}}"
+  "dateFormat": "{{day}} de {{month}} de {{year}}",
+  "categories": {
+    "housing": "Habitação",
+    "food": "Alimentação",
+    "transport": "Transporte",
+    "health": "Saúde",
+    "subs": "Subscrições",
+    "restaurant": "Restaurantes",
+    "shopping": "Compras",
+    "leisure": "Lazer",
+    "education": "Educação",
+    "investment": "Investimento",
+    "salary": "Salário",
+    "freelance": "Freelance",
+    "other_in": "Outra receita",
+    "other": "Outros"
+  }
 }
