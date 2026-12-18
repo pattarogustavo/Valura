@@ -101,7 +101,18 @@
     "expenses": "EXPENSES",
     "spendingByCategory": "Spending by category",
     "noExpensesIn": "No expenses recorded in {{month}}.",
-    "percentOfBudget": "{{pct}}% of budget"
+    "percentOfBudget": "{{pct}}% of budget",
+    "viewMonth": "Month",
+    "viewYtd": "YTD",
+    "ytdRange": "{{fromLabel}} – {{toLabel}} {{year}}",
+    "noExpensesInYtd": "No expenses recorded yet this year.",
+    "insightsTitle": "Tips & insights",
+    "noInsights": "All good here — nothing needs your attention this period.",
+    "tipOverBudget": "You've already gone {{pct}}% over your {{category}} goal.",
+    "tipNearBudget": "Heads up: {{category}} is already at {{pct}}% of its goal.",
+    "tipOverspending": "Your expenses were higher than your income this period.",
+    "tipDominantCategory": "{{category}} makes up {{pct}}% of your spending this period.",
+    "tipGoodSavings": "You saved {{pct}}% of your income this period. Keep it up!"
   },
   "budget": {
     "title": "Budget",

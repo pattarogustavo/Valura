@@ -101,7 +101,18 @@
     "expenses": "DÉPENSES",
     "spendingByCategory": "Dépenses par catégorie",
     "noExpensesIn": "Aucune dépense enregistrée en {{month}}.",
-    "percentOfBudget": "{{pct}} % du budget"
+    "percentOfBudget": "{{pct}} % du budget",
+    "viewMonth": "Mois",
+    "viewYtd": "Cumul annuel",
+    "ytdRange": "{{fromLabel}} – {{toLabel}} {{year}}",
+    "noExpensesInYtd": "Aucune dépense enregistrée cette année pour l'instant.",
+    "insightsTitle": "Conseils et observations",
+    "noInsights": "Tout va bien — rien à signaler pour cette période.",
+    "tipOverBudget": "Vous avez dépassé l'objectif de {{category}} de {{pct}}%.",
+    "tipNearBudget": "Attention : {{category}} atteint déjà {{pct}}% de l'objectif.",
+    "tipOverspending": "Vos dépenses ont dépassé vos revenus sur cette période.",
+    "tipDominantCategory": "{{category}} représente {{pct}}% de vos dépenses sur cette période.",
+    "tipGoodSavings": "Vous avez épargné {{pct}}% de vos revenus sur cette période. Continuez ainsi !"
   },
   "budget": {
     "title": "Budget",
