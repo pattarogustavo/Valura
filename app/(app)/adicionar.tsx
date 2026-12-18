@@ -7,13 +7,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
+import { useCurrency } from '../../src/context/CurrencyContext';
 import { useTransactions } from '../../src/hooks/useTransactions';
 import { useCategories } from '../../src/hooks/useBudget';
 import { theme } from '../../src/theme';
 import { categoryLabel } from '../../src/i18n';
+import { getHistoricalRate } from '../../src/lib/fx';
+import { CURRENCY_BY_CODE } from '../../src/constants/currencies';
 import { DatePickerField } from '../../src/components/DatePickerField';
 import { CategoryIcon } from '../../src/components/CategoryIcon';
 import { AddCategoryModal } from '../../src/components/AddCategoryModal';
+import { CurrencyPickerModal } from '../../src/components/CurrencyPickerModal';
 import type { Transaction } from '../../src/types';
 
 const now = new Date();
@@ -31,6 +35,7 @@ export default function AdicionarScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const userId = user!.id;
+  const { displayCurrency } = useCurrency();
 
   // If a transaction was passed in (tapping a row to edit), we're in edit mode.
   const { transaction: transactionParam } = useLocalSearchParams<{ transaction?: string }>();
@@ -51,6 +56,8 @@ export default function AdicionarScreen() {
   const [amount, setAmount] = useState(editingTx ? String(editingTx.amount) : '');
   const [catId, setCatId] = useState<string | null>(editingTx?.cat_id ?? null);
   const [date, setDate] = useState(editingTx?.date ?? todayISO());
+  const [currency, setCurrency] = useState(editingTx?.currency ?? displayCurrency);
+  const [pickingCurrency, setPickingCurrency] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -65,9 +72,16 @@ export default function AdicionarScreen() {
     if (!canSave) return;
     setSaving(true);
 
+    // Freeze the exchange rate to CHF (our internal anchor) as of this
+    // transaction's own date, so past amounts never shift later just
+    // because exchange rates moved.
+    const fxRate = await getHistoricalRate(currency, 'CHF', date);
+
     const payload = {
       description: description.trim(),
       amount: parseFloat(amount.replace(',', '.')),
+      currency,
+      fx_rate: fxRate,
       cat_id: catId!,
       type,
       date,
@@ -153,13 +167,27 @@ export default function AdicionarScreen() {
         />
 
         <Text style={s.label}>{t('addTransaction.amount')}</Text>
-        <TextInput
-          style={s.input}
-          value={amount}
-          onChangeText={setAmount}
-          placeholder="0.00"
-          placeholderTextColor={theme.textTer}
-          keyboardType="decimal-pad"
+        <View style={s.amountRow}>
+          <TextInput
+            style={[s.input, { flex: 1 }]}
+            value={amount}
+            onChangeText={setAmount}
+            placeholder="0.00"
+            placeholderTextColor={theme.textTer}
+            keyboardType="decimal-pad"
+          />
+          <TouchableOpacity style={s.currencyChip} onPress={() => setPickingCurrency(true)}>
+            <Text style={s.currencyChipText}>{CURRENCY_BY_CODE[currency]?.symbol ?? currency}</Text>
+            <Text style={s.currencyChipCode}>{currency}</Text>
+          </TouchableOpacity>
+        </View>
+
+        <CurrencyPickerModal
+          visible={pickingCurrency}
+          value={currency}
+          onSelect={setCurrency}
+          onClose={() => setPickingCurrency(false)}
+          title={t('addTransaction.currency')}
         />
 
         <Text style={s.label}>{t('addTransaction.date')}</Text>
@@ -247,6 +275,13 @@ const s = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 12, fontSize: 15,
     color: theme.inputText, backgroundColor: theme.inputBg,
   },
+  amountRow: { flexDirection: 'row', gap: 8, alignItems: 'stretch' },
+  currencyChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14,
+    borderRadius: 10, borderWidth: 1, borderColor: theme.border, backgroundColor: theme.surface,
+  },
+  currencyChipText: { fontSize: 15, fontWeight: '700', color: theme.gold },
+  currencyChipCode: { fontSize: 13, fontWeight: '700', color: theme.textSec },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   catChip: {
     flexDirection: 'row', alignItems: 'center', gap: 6,

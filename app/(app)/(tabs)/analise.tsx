@@ -9,6 +9,7 @@ import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useGoals, useCategories } from '../../../src/hooks/useBudget';
 import { theme, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
+import { amountChf } from '../../../src/lib/fx';
 import { MonthSelector } from '../../../src/components/MonthSelector';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -41,14 +42,14 @@ export default function AnaliseScreen() {
 
   const { byCategory, totalExpense, totalIncome } = useMemo(() => {
     const expenseTxs = transactions.filter(t => t.type === 'expense');
-    const totalExpense = expenseTxs.reduce((s, t) => s + t.amount, 0);
+    const totalExpense = expenseTxs.reduce((s, t) => s + amountChf(t), 0);
     const totalIncome = transactions
       .filter(t => t.type === 'income')
-      .reduce((s, t) => s + t.amount, 0);
+      .reduce((s, t) => s + amountChf(t), 0);
 
     const grouped = new Map<string, number>();
     for (const t of expenseTxs) {
-      grouped.set(t.cat_id, (grouped.get(t.cat_id) ?? 0) + t.amount);
+      grouped.set(t.cat_id, (grouped.get(t.cat_id) ?? 0) + amountChf(t));
     }
 
     const byCategory = Array.from(grouped.entries())

@@ -7,10 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
+import { useCurrency } from '../../src/context/CurrencyContext';
 import { useSubscription } from '../../src/hooks/useSubscription';
 import * as SubscriptionService from '../../src/services/subscription.service';
 import { theme } from '../../src/theme';
 import { ChevronRightIcon } from '../../src/components/Icons';
+import { CurrencyPickerModal } from '../../src/components/CurrencyPickerModal';
+import { CURRENCY_BY_CODE } from '../../src/constants/currencies';
 import {
   SUPPORTED_LANGUAGES, LOCALE_TAG_BY_LANGUAGE,
   getCurrentLanguage, setLanguage, type SupportedLanguage,
@@ -27,6 +30,8 @@ export default function ConfiguracoesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, signOut, updatePassword, deleteAccount } = useAuth();
+  const { displayCurrency, setDisplayCurrency } = useCurrency();
+  const [pickingCurrency, setPickingCurrency] = useState(false);
   const { subscription, loading: subLoading, hasPremiumAccess } = useSubscription(user?.id ?? '');
 
   const STATUS_LABEL: Record<string, string> = {
@@ -205,7 +210,27 @@ export default function ConfiguracoesScreen() {
             ))}
           </View>
         )}
+
+        <View style={s.divider} />
+
+        <TouchableOpacity style={s.row} onPress={() => setPickingCurrency(true)}>
+          <View>
+            <Text style={s.rowLabel}>{t('settings.displayCurrency')}</Text>
+            <Text style={s.rowHint}>{t('settings.displayCurrencyHint')}</Text>
+          </View>
+          <Text style={{ color: theme.textSec, fontSize: 13, fontWeight: '600' }}>
+            {CURRENCY_BY_CODE[displayCurrency]?.symbol ?? displayCurrency} {displayCurrency}
+          </Text>
+        </TouchableOpacity>
       </View>
+
+      <CurrencyPickerModal
+        visible={pickingCurrency}
+        value={displayCurrency}
+        onSelect={setDisplayCurrency}
+        onClose={() => setPickingCurrency(false)}
+        title={t('settings.displayCurrency')}
+      />
 
       {/* ── Security ── */}
       <Text style={s.sectionTitle}>{t('settings.security')}</Text>
@@ -315,6 +340,7 @@ const s = StyleSheet.create({
   divider: { height: 1, backgroundColor: theme.border, marginVertical: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   rowLabel: { fontSize: 14, fontWeight: '600', color: theme.white },
+  rowHint: { fontSize: 11, color: theme.textTer, marginTop: 2, maxWidth: 200 },
   langRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingLeft: 8 },
   langLabel: { fontSize: 14, fontWeight: '600', color: theme.textSec },
   langLabelActive: { color: theme.gold },

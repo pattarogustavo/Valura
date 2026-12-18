@@ -139,7 +139,7 @@
     "income": "Entrata",
     "description": "Descrizione",
     "descriptionPlaceholder": "Es: Spesa",
-    "amount": "Importo (CHF)",
+    "amount": "Importo",
     "date": "Data",
     "category": "Categoria",
     "noCategoriesOfExpense": "Nessuna categoria di uscita configurata.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Errore durante il salvataggio",
     "errorSaveMessage": "Impossibile salvare la transazione. Riprova.",
     "errorTitle": "Errore",
-    "errorDeleteMessage": "Impossibile eliminare la transazione."
+    "errorDeleteMessage": "Impossibile eliminare la transazione.",
+    "currency": "Valuta"
   },
   "settings": {
     "title": "Account",
@@ -191,7 +192,9 @@
       "cancelled": "Annullato",
       "billing_issue": "Problema di pagamento",
       "grace_period": "Periodo di tolleranza"
-    }
+    },
+    "displayCurrency": "Valuta di visualizzazione",
+    "displayCurrencyHint": "Tutti i totali sono mostrati convertiti in questa valuta"
   },
   "subscriptionErrors": {
     "notConfigured": "Gli acquisti non sono ancora disponibili in questa versione dell'app.",

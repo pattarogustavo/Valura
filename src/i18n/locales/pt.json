@@ -139,7 +139,7 @@
     "income": "Receita",
     "description": "Descrição",
     "descriptionPlaceholder": "Ex: Supermercado",
-    "amount": "Valor (CHF)",
+    "amount": "Valor",
     "date": "Data",
     "category": "Categoria",
     "noCategoriesOfExpense": "Nenhuma categoria de despesa cadastrada.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Erro ao salvar",
     "errorSaveMessage": "Não foi possível salvar a transação. Tente novamente.",
     "errorTitle": "Erro",
-    "errorDeleteMessage": "Não foi possível apagar a transação."
+    "errorDeleteMessage": "Não foi possível apagar a transação.",
+    "currency": "Moeda"
   },
   "settings": {
     "title": "Conta",
@@ -191,7 +192,9 @@
       "cancelled": "Cancelada",
       "billing_issue": "Problema no pagamento",
       "grace_period": "Período de carência"
-    }
+    },
+    "displayCurrency": "Moeda de exibição",
+    "displayCurrencyHint": "Todos os totais são mostrados convertidos para essa moeda"
   },
   "subscriptionErrors": {
     "notConfigured": "Compras ainda não estão disponíveis nesta versão do app.",

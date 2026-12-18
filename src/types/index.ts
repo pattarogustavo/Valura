@@ -33,7 +33,13 @@ export interface Transaction {
   id: string;
   user_id: string;
   description: string;
+  /** Amount in `currency` — the currency the user actually entered this in. */
   amount: number;
+  /** ISO 4217 code, e.g. 'CHF', 'BRL', 'EUR'. */
+  currency: string;
+  /** Exchange rate from `currency` to CHF, frozen at the transaction's
+   *  date. CHF-equivalent = amount * fx_rate. Always 1 for CHF entries. */
+  fx_rate: number;
   cat_id: string;
   type: 'income' | 'expense';
   date: string;           // ISO 'YYYY-MM-DD'

@@ -31,10 +31,18 @@ export const theme = {
   danger:       '#F87171',
 };
 
-export const fCHF = (n: number, d = 2) => {
+/** Formats an amount that is already in `currencyCode` — this does NOT
+ *  convert currencies, it only formats. See `useCurrency()` for converting
+ *  a CHF-denominated amount into the display currency first. */
+export const formatMoney = (n: number, currencyCode = 'CHF', d = 2) => {
   const localeTag = LOCALE_TAG_BY_LANGUAGE[getCurrentLanguage()] ?? 'en-GB';
-  return 'CHF ' + Number(n || 0).toLocaleString(localeTag, { minimumFractionDigits: d, maximumFractionDigits: d });
+  return currencyCode + ' ' + Number(n || 0).toLocaleString(localeTag, { minimumFractionDigits: d, maximumFractionDigits: d });
 };
+
+/** @deprecated kept for any stray references — prefer `formatMoney` (which
+ *  takes a currency code) or, better, `usePrivacy().formatAmount` (which
+ *  converts from CHF into the user's display currency automatically). */
+export const fCHF = (n: number, d = 2) => formatMoney(n, 'CHF', d);
 
 /** Full month names in the current language. Call at render time (not
  *  module load time) so it always reflects the active language — pair

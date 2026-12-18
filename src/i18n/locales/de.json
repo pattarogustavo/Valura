@@ -139,7 +139,7 @@
     "income": "Einnahme",
     "description": "Beschreibung",
     "descriptionPlaceholder": "Z. B.: Einkauf",
-    "amount": "Betrag (CHF)",
+    "amount": "Betrag",
     "date": "Datum",
     "category": "Kategorie",
     "noCategoriesOfExpense": "Keine Ausgabenkategorien eingerichtet.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Fehler beim Speichern",
     "errorSaveMessage": "Die Transaktion konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "errorTitle": "Fehler",
-    "errorDeleteMessage": "Die Transaktion konnte nicht gelöscht werden."
+    "errorDeleteMessage": "Die Transaktion konnte nicht gelöscht werden.",
+    "currency": "Währung"
   },
   "settings": {
     "title": "Konto",
@@ -191,7 +192,9 @@
       "cancelled": "Gekündigt",
       "billing_issue": "Zahlungsproblem",
       "grace_period": "Kulanzzeitraum"
-    }
+    },
+    "displayCurrency": "Anzeigewährung",
+    "displayCurrencyHint": "Alle Summen werden in diese Währung umgerechnet angezeigt"
   },
   "subscriptionErrors": {
     "notConfigured": "Käufe sind in dieser App-Version noch nicht verfügbar.",

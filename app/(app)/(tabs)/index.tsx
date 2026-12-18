@@ -14,6 +14,7 @@ import { useGoals }        from '../../../src/hooks/useBudget';
 import { useCategories }   from '../../../src/hooks/useBudget';
 import { theme, fCHF, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
+import { amountChf } from '../../../src/lib/fx';
 import { MonthSelector } from '../../../src/components/MonthSelector';
 import { SettingsIcon, EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
@@ -50,8 +51,8 @@ export default function SummaryScreen() {
   const loading = txLoading || budLoading || catLoading;
 
   const { totalIncome, totalExpense, remaining, savingsRate } = useMemo(() => {
-    const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + amountChf(t), 0);
+    const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + amountChf(t), 0);
     const remaining = totalIncome - totalExpense;
     const savingsRate = totalIncome > 0 ? Math.max(0, Math.round((remaining / totalIncome) * 100)) : 0;
     return { totalIncome, totalExpense, remaining, savingsRate };
@@ -161,7 +162,7 @@ export default function SummaryScreen() {
                 <Text style={s.txMeta}>{categoryLabel(t, cat)} · {tx.date.slice(8)}/{tx.date.slice(5, 7)}</Text>
               </View>
               <Text style={[s.txAmount, { color: tx.type === 'income' ? theme.income : theme.expense }]}>
-                {tx.type === 'income' ? '+' : '-'}{formatAmount(tx.amount)}
+                {tx.type === 'income' ? '+' : '-'}{formatAmount(amountChf(tx))}
               </Text>
             </TouchableOpacity>
           </SwipeableRow>

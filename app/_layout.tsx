@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/context/AuthContext';
+import { CurrencyProvider } from '../src/context/CurrencyContext';
 import { PrivacyProvider } from '../src/context/PrivacyContext';
 import { theme } from '../src/theme';
 import { configureSDK } from '../src/services/subscription.service';
@@ -60,9 +61,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
-          <PrivacyProvider>
-            <RootNavigator />
-          </PrivacyProvider>
+          <CurrencyProvider>
+            <PrivacyProvider>
+              <RootNavigator />
+            </PrivacyProvider>
+          </CurrencyProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

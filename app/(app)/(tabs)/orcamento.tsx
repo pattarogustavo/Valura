@@ -12,6 +12,7 @@ import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useGoals, useCategories } from '../../../src/hooks/useBudget';
 import { theme } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
+import { amountChf } from '../../../src/lib/fx';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
 import { AddCategoryModal } from '../../../src/components/AddCategoryModal';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
@@ -50,7 +51,7 @@ export default function GoalsScreen() {
   const spentByCategory = useMemo(() => {
     const map = new Map<string, number>();
     for (const t of transactions.filter(t => t.type === 'expense')) {
-      map.set(t.cat_id, (map.get(t.cat_id) ?? 0) + t.amount);
+      map.set(t.cat_id, (map.get(t.cat_id) ?? 0) + amountChf(t));
     }
     return map;
   }, [transactions]);

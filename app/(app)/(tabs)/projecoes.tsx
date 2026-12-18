@@ -7,6 +7,7 @@ import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import * as TxRepo from '../../../src/repositories/transaction.repository';
 import { theme, getMonthsShort } from '../../../src/theme';
+import { amountChf } from '../../../src/lib/fx';
 import { LineChart, LineChartPoint } from '../../../src/components/LineChart';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 
@@ -70,7 +71,7 @@ function useInvestedSoFar(userId: string) {
     if (res.ok) {
       const total = res.data
         .filter(t => t.type === 'expense' && t.cat_id === INVESTMENT_CATEGORY_SLUG)
-        .reduce((s, t) => s + t.amount, 0);
+        .reduce((s, t) => s + amountChf(t), 0);
       setInvested(total);
     } else {
       setInvested(0);

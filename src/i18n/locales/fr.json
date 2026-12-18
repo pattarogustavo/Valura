@@ -139,7 +139,7 @@
     "income": "Revenu",
     "description": "Description",
     "descriptionPlaceholder": "Ex : Courses",
-    "amount": "Montant (CHF)",
+    "amount": "Montant",
     "date": "Date",
     "category": "Catégorie",
     "noCategoriesOfExpense": "Aucune catégorie de dépense configurée.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Erreur d'enregistrement",
     "errorSaveMessage": "Impossible d'enregistrer la transaction. Réessayez.",
     "errorTitle": "Erreur",
-    "errorDeleteMessage": "Impossible de supprimer la transaction."
+    "errorDeleteMessage": "Impossible de supprimer la transaction.",
+    "currency": "Devise"
   },
   "settings": {
     "title": "Compte",
@@ -191,7 +192,9 @@
       "cancelled": "Annulé",
       "billing_issue": "Problème de paiement",
       "grace_period": "Période de grâce"
-    }
+    },
+    "displayCurrency": "Devise d'affichage",
+    "displayCurrencyHint": "Tous les totaux sont convertis dans cette devise"
   },
   "subscriptionErrors": {
     "notConfigured": "Les achats ne sont pas encore disponibles dans cette version de l'application.",

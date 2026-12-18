@@ -139,7 +139,7 @@
     "income": "Income",
     "description": "Description",
     "descriptionPlaceholder": "E.g: Groceries",
-    "amount": "Amount (CHF)",
+    "amount": "Amount",
     "date": "Date",
     "category": "Category",
     "noCategoriesOfExpense": "No expense categories set up.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Error saving",
     "errorSaveMessage": "Couldn't save the transaction. Try again.",
     "errorTitle": "Error",
-    "errorDeleteMessage": "Couldn't delete the transaction."
+    "errorDeleteMessage": "Couldn't delete the transaction.",
+    "currency": "Currency"
   },
   "settings": {
     "title": "Account",
@@ -191,7 +192,9 @@
       "cancelled": "Cancelled",
       "billing_issue": "Payment issue",
       "grace_period": "Grace period"
-    }
+    },
+    "displayCurrency": "Display currency",
+    "displayCurrencyHint": "All totals are shown converted into this currency"
   },
   "subscriptionErrors": {
     "notConfigured": "Purchases aren't available in this version of the app yet.",

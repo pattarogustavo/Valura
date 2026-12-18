@@ -139,7 +139,7 @@
     "income": "Ingreso",
     "description": "Descripción",
     "descriptionPlaceholder": "Ej: Supermercado",
-    "amount": "Importe (CHF)",
+    "amount": "Importe",
     "date": "Fecha",
     "category": "Categoría",
     "noCategoriesOfExpense": "No hay categorías de gastos configuradas.",
@@ -154,7 +154,8 @@
     "errorSaveTitle": "Error al guardar",
     "errorSaveMessage": "No se pudo guardar la transacción. Inténtalo de nuevo.",
     "errorTitle": "Error",
-    "errorDeleteMessage": "No se pudo eliminar la transacción."
+    "errorDeleteMessage": "No se pudo eliminar la transacción.",
+    "currency": "Moneda"
   },
   "settings": {
     "title": "Cuenta",
@@ -191,7 +192,9 @@
       "cancelled": "Cancelada",
       "billing_issue": "Problema de pago",
       "grace_period": "Período de gracia"
-    }
+    },
+    "displayCurrency": "Moneda de visualización",
+    "displayCurrencyHint": "Todos los totales se muestran convertidos a esta moneda"
   },
   "subscriptionErrors": {
     "notConfigured": "Las compras aún no están disponibles en esta versión de la app.",
