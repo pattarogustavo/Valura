@@ -78,7 +78,8 @@
     "analysis": "Analysis",
     "budget": "Budget",
     "projections": "Projections",
-    "goals": "Goals"
+    "goals": "Goals",
+    "recurring": "Fixed"
   },
   "summary": {
     "greeting": "Good morning, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "spent",
     "edit": "Edit",
     "set": "Set"
+  },
+  "recurring": {
+    "title": "Fixed income & expenses",
+    "newTitle": "New fixed item",
+    "editTitle": "Edit fixed item",
+    "frequency": "Frequency",
+    "frequencyMonthly": "Monthly",
+    "frequencyQuarterly": "Quarterly",
+    "frequencyYearly": "Yearly",
+    "startDate": "Starts on",
+    "endDate": "Ends on (optional)",
+    "noEndDate": "No end date",
+    "setEndDate": "Set an end date",
+    "active": "Active",
+    "emptyState": "No fixed income or expenses set up yet.",
+    "emptyHint": "Add recurring items like rent or salary so you only confirm them once a month instead of entering them every time.",
+    "addButton": "+ New fixed item",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteTitle": "Delete fixed item",
+    "deleteConfirm": "Are you sure you want to delete \"{{description}}\"? This only removes the recurring rule, not transactions already created from it.",
+    "pendingTitle": "This month's fixed items",
+    "pendingHint": "Approve to add them as transactions, or reject to skip this month.",
+    "approve": "Approve",
+    "reject": "Skip",
+    "perMonth": "/month",
+    "perQuarter": "/quarter",
+    "perYear": "/year"
   }
 }

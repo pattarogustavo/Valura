@@ -3,7 +3,7 @@ import { Tabs, useRouter } from 'expo-router';
 import { View, TouchableOpacity, Platform, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { theme } from '../../../src/theme';
-import { HomeIcon, BarChartIcon, TargetIcon, TrendingUpIcon, PlusIcon } from '../../../src/components/Icons';
+import { HomeIcon, BarChartIcon, TargetIcon, TrendingUpIcon, PlusIcon, CalendarIcon } from '../../../src/components/Icons';
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -45,6 +45,13 @@ export default function TabsLayout() {
           options={{
             title: t('tabs.goals'),
             tabBarIcon: ({ color }) => <TargetIcon size={22} color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="fixos"
+          options={{
+            title: t('tabs.recurring'),
+            tabBarIcon: ({ color }) => <CalendarIcon size={22} color={color} />,
           }}
         />
         <Tabs.Screen

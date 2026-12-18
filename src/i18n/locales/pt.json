@@ -78,7 +78,8 @@
     "analysis": "Análise",
     "budget": "Orçamento",
     "projections": "Projeções",
-    "goals": "Metas"
+    "goals": "Metas",
+    "recurring": "Fixos"
   },
   "summary": {
     "greeting": "Bom dia, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "gasto",
     "edit": "Editar",
     "set": "Definir"
+  },
+  "recurring": {
+    "title": "Receitas e despesas fixas",
+    "newTitle": "Novo item fixo",
+    "editTitle": "Editar item fixo",
+    "frequency": "Frequência",
+    "frequencyMonthly": "Mensal",
+    "frequencyQuarterly": "Trimestral",
+    "frequencyYearly": "Anual",
+    "startDate": "Começa em",
+    "endDate": "Termina em (opcional)",
+    "noEndDate": "Sem data de término",
+    "setEndDate": "Definir data de término",
+    "active": "Ativo",
+    "emptyState": "Nenhuma receita ou despesa fixa cadastrada ainda.",
+    "emptyHint": "Cadastre itens recorrentes como aluguel ou salário para só precisar confirmar uma vez por mês, em vez de lançar toda vez.",
+    "addButton": "+ Novo item fixo",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir item fixo",
+    "deleteConfirm": "Tem certeza que quer excluir \"{{description}}\"? Isso remove só a recorrência, não as transações já criadas a partir dela.",
+    "pendingTitle": "Fixos deste mês",
+    "pendingHint": "Aprove para lançar como transação, ou rejeite para pular esse mês.",
+    "approve": "Aprovar",
+    "reject": "Pular",
+    "perMonth": "/mês",
+    "perQuarter": "/trimestre",
+    "perYear": "/ano"
   }
 }

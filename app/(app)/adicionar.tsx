@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TextInput,
-  TouchableOpacity, KeyboardAvoidingView, Platform, Alert,
+  TouchableOpacity, KeyboardAvoidingView, Platform, Alert, ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -9,8 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { useCurrency } from '../../src/context/CurrencyContext';
 import { useTransactions } from '../../src/hooks/useTransactions';
+import { usePendingRecurring } from '../../src/hooks/useRecurring';
 import { useCategories } from '../../src/hooks/useBudget';
-import { theme } from '../../src/theme';
+import { theme, formatMoney } from '../../src/theme';
 import { categoryLabel } from '../../src/i18n';
 import { getHistoricalRate } from '../../src/lib/fx';
 import { CURRENCY_BY_CODE } from '../../src/constants/currencies';
@@ -50,6 +51,9 @@ export default function AdicionarScreen() {
   const { addTransaction, updateTransaction, deleteTransaction } = useTransactions({
     userId, year: now.getFullYear(), month: now.getMonth(),
   });
+  const { pending: pendingRecurring, approve: approveRecurring, reject: rejectRecurring } =
+    usePendingRecurring(userId, now.getFullYear(), now.getMonth());
+  const [actioningId, setActioningId] = useState<string | null>(null);
 
   const [type, setType] = useState<'expense' | 'income'>(editingTx?.type ?? 'expense');
   const [description, setDescription] = useState(editingTx?.description ?? '');
@@ -250,6 +254,50 @@ export default function AdicionarScreen() {
             <Text style={s.deleteBtnText}>{deleting ? t('addTransaction.deleting') : t('addTransaction.delete')}</Text>
           </TouchableOpacity>
         )}
+
+        {!isEditing && pendingRecurring.length > 0 && (
+          <View style={s.pendingSection}>
+            <Text style={s.pendingTitle}>{t('recurring.pendingTitle')}</Text>
+            <Text style={s.pendingHint}>{t('recurring.pendingHint')}</Text>
+            <View style={{ gap: 8, marginTop: 10 }}>
+              {pendingRecurring.map(p => {
+                const cat = categories.find(c => c.slug === p.recurring.cat_id);
+                const busy = actioningId === p.recurring.id;
+                return (
+                  <View key={p.recurring.id} style={s.pendingCard}>
+                    <View style={[s.pendingIconWrap, { backgroundColor: cat?.bg ?? '#233150' }]}>
+                      <CategoryIcon slug={cat?.slug ?? 'other'} iconKey={cat?.icon} size={16} color={cat?.color ?? theme.textSec} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.pendingDesc}>{p.recurring.description}</Text>
+                      <Text style={[s.pendingAmount, { color: p.recurring.type === 'income' ? theme.income : theme.expense }]}>
+                        {p.recurring.type === 'income' ? '+' : '-'}{formatMoney(p.recurring.amount, p.recurring.currency)}
+                      </Text>
+                    </View>
+                    {busy ? (
+                      <ActivityIndicator color={theme.gold} size="small" />
+                    ) : (
+                      <View style={{ flexDirection: 'row', gap: 6 }}>
+                        <TouchableOpacity
+                          style={s.pendingRejectBtn}
+                          onPress={async () => { setActioningId(p.recurring.id); await rejectRecurring(p); setActioningId(null); }}
+                        >
+                          <Text style={s.pendingRejectText}>{t('recurring.reject')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={s.pendingApproveBtn}
+                          onPress={async () => { setActioningId(p.recurring.id); await approveRecurring(p); setActioningId(null); }}
+                        >
+                          <Text style={s.pendingApproveText}>{t('recurring.approve')}</Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -302,4 +350,22 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: theme.danger,
   },
   deleteBtnText: { color: theme.danger, fontSize: 15, fontWeight: '700' },
+  pendingSection: { marginTop: 32, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: 20 },
+  pendingTitle: { fontSize: 15, fontWeight: '700', color: theme.white },
+  pendingHint: { fontSize: 12, color: theme.textSec, marginTop: 2 },
+  pendingCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    backgroundColor: theme.surface, borderRadius: 12, borderWidth: 1,
+    borderColor: theme.border, padding: 10,
+  },
+  pendingIconWrap: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pendingDesc: { fontSize: 13, fontWeight: '700', color: theme.white },
+  pendingAmount: { fontSize: 12, fontWeight: '700', marginTop: 2 },
+  pendingRejectBtn: {
+    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8,
+    borderWidth: 1, borderColor: theme.border,
+  },
+  pendingRejectText: { fontSize: 12, fontWeight: '700', color: theme.textSec },
+  pendingApproveBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: theme.gold },
+  pendingApproveText: { fontSize: 12, fontWeight: '700', color: theme.bg },
 });

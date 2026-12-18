@@ -78,7 +78,8 @@
     "analysis": "Analyse",
     "budget": "Budget",
     "projections": "Prognosen",
-    "goals": "Ziele"
+    "goals": "Ziele",
+    "recurring": "Fixkosten"
   },
   "summary": {
     "greeting": "Guten Morgen, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "ausgegeben",
     "edit": "Bearbeiten",
     "set": "Festlegen"
+  },
+  "recurring": {
+    "title": "Feste Einnahmen & Ausgaben",
+    "newTitle": "Neuer fester Posten",
+    "editTitle": "Festen Posten bearbeiten",
+    "frequency": "Häufigkeit",
+    "frequencyMonthly": "Monatlich",
+    "frequencyQuarterly": "Vierteljährlich",
+    "frequencyYearly": "Jährlich",
+    "startDate": "Beginnt am",
+    "endDate": "Endet am (optional)",
+    "noEndDate": "Kein Enddatum",
+    "setEndDate": "Enddatum festlegen",
+    "active": "Aktiv",
+    "emptyState": "Noch keine festen Einnahmen oder Ausgaben eingerichtet.",
+    "emptyHint": "Fügen Sie wiederkehrende Posten wie Miete oder Gehalt hinzu, um sie nur einmal im Monat zu bestätigen.",
+    "addButton": "+ Neuer fester Posten",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "deleteTitle": "Festen Posten löschen",
+    "deleteConfirm": "Möchten Sie „{{description}}\" wirklich löschen? Dies entfernt nur die Regel, nicht bereits erstellte Transaktionen.",
+    "pendingTitle": "Feste Posten diesen Monat",
+    "pendingHint": "Genehmigen, um sie als Transaktionen hinzuzufügen, oder diesen Monat überspringen.",
+    "approve": "Genehmigen",
+    "reject": "Überspringen",
+    "perMonth": "/Monat",
+    "perQuarter": "/Quartal",
+    "perYear": "/Jahr"
   }
 }

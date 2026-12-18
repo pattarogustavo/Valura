@@ -78,7 +78,8 @@
     "analysis": "Analisi",
     "budget": "Budget",
     "projections": "Proiezioni",
-    "goals": "Obiettivi"
+    "goals": "Obiettivi",
+    "recurring": "Fissi"
   },
   "summary": {
     "greeting": "Buongiorno, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "speso",
     "edit": "Modifica",
     "set": "Imposta"
+  },
+  "recurring": {
+    "title": "Entrate e uscite fisse",
+    "newTitle": "Nuova voce fissa",
+    "editTitle": "Modifica voce fissa",
+    "frequency": "Frequenza",
+    "frequencyMonthly": "Mensile",
+    "frequencyQuarterly": "Trimestrale",
+    "frequencyYearly": "Annuale",
+    "startDate": "Inizia il",
+    "endDate": "Termina il (opzionale)",
+    "noEndDate": "Nessuna data di fine",
+    "setEndDate": "Imposta una data di fine",
+    "active": "Attivo",
+    "emptyState": "Nessuna entrata o uscita fissa ancora configurata.",
+    "emptyHint": "Aggiungi voci ricorrenti come affitto o stipendio per confermarle solo una volta al mese.",
+    "addButton": "+ Nuova voce fissa",
+    "save": "Salva",
+    "delete": "Elimina",
+    "deleteTitle": "Elimina voce fissa",
+    "deleteConfirm": "Vuoi davvero eliminare \"{{description}}\"? Questo rimuove solo la regola ricorrente, non le transazioni già create.",
+    "pendingTitle": "Voci fisse di questo mese",
+    "pendingHint": "Approva per aggiungerle come transazioni, oppure salta questo mese.",
+    "approve": "Approva",
+    "reject": "Salta",
+    "perMonth": "/mese",
+    "perQuarter": "/trimestre",
+    "perYear": "/anno"
   }
 }

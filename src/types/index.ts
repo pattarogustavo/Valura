@@ -58,6 +58,34 @@ export interface Budget {
   updated_at: string;
 }
 
+export type RecurringFrequency = 'monthly' | 'quarterly' | 'yearly';
+
+export interface RecurringTransaction {
+  id: string;
+  user_id: string;
+  description: string;
+  amount: number;
+  currency: string;
+  cat_id: string;
+  type: 'income' | 'expense';
+  frequency: RecurringFrequency;
+  start_date: string;        // ISO 'YYYY-MM-DD' — also anchors day-of-month/quarter/year
+  end_date: string | null;   // ISO 'YYYY-MM-DD', inclusive — null = no end
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RecurringOccurrence {
+  id: string;
+  user_id: string;
+  recurring_id: string;
+  period_key: string;        // 'YYYY-MM' of the month it was due in
+  status: 'approved' | 'rejected';
+  transaction_id: string | null;
+  created_at: string;
+}
+
 export interface MonthlySnapshot {
   id: string;
   user_id: string;
@@ -77,6 +105,18 @@ export type UpdateTransactionInput = Partial<CreateTransactionInput>;
 
 export type CreateCategoryInput = Omit<Category, 'id' | 'user_id' | 'is_system' | 'created_at'>;
 export type UpdateCategoryInput = Partial<CreateCategoryInput>;
+
+export type CreateRecurringInput = Omit<RecurringTransaction, 'id' | 'user_id' | 'active' | 'created_at' | 'updated_at'>;
+export type UpdateRecurringInput = Partial<CreateRecurringInput> & { active?: boolean };
+
+/** A recurring rule that's due this month and hasn't been approved or
+ *  rejected yet — what the Add Transaction screen offers to approve. */
+export interface PendingRecurringOccurrence {
+  recurring: RecurringTransaction;
+  periodKey: string;
+  /** The date the resulting transaction would get if approved. */
+  occurrenceDate: string;
+}
 
 export type UpsertBudgetInput = {
   cat_id: string;

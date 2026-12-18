@@ -78,7 +78,8 @@
     "analysis": "Análisis",
     "budget": "Presupuesto",
     "projections": "Proyecciones",
-    "goals": "Metas"
+    "goals": "Metas",
+    "recurring": "Fijos"
   },
   "summary": {
     "greeting": "Buenos días, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "gastado",
     "edit": "Editar",
     "set": "Definir"
+  },
+  "recurring": {
+    "title": "Ingresos y gastos fijos",
+    "newTitle": "Nuevo elemento fijo",
+    "editTitle": "Editar elemento fijo",
+    "frequency": "Frecuencia",
+    "frequencyMonthly": "Mensual",
+    "frequencyQuarterly": "Trimestral",
+    "frequencyYearly": "Anual",
+    "startDate": "Comienza el",
+    "endDate": "Termina el (opcional)",
+    "noEndDate": "Sin fecha de fin",
+    "setEndDate": "Definir fecha de fin",
+    "active": "Activo",
+    "emptyState": "Aún no hay ingresos o gastos fijos configurados.",
+    "emptyHint": "Agrega elementos recurrentes como alquiler o salario para confirmarlos solo una vez al mes.",
+    "addButton": "+ Nuevo elemento fijo",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "deleteTitle": "Eliminar elemento fijo",
+    "deleteConfirm": "¿Seguro que quieres eliminar \"{{description}}\"? Esto elimina solo la regla recurrente, no las transacciones ya creadas.",
+    "pendingTitle": "Fijos de este mes",
+    "pendingHint": "Aprueba para agregarlos como transacciones, o recházalos para saltarte este mes.",
+    "approve": "Aprobar",
+    "reject": "Omitir",
+    "perMonth": "/mes",
+    "perQuarter": "/trimestre",
+    "perYear": "/año"
   }
 }

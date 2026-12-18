@@ -78,7 +78,8 @@
     "analysis": "Analyse",
     "budget": "Budget",
     "projections": "Projections",
-    "goals": "Objectifs"
+    "goals": "Objectifs",
+    "recurring": "Fixes"
   },
   "summary": {
     "greeting": "Bonjour, {{name}}",
@@ -281,5 +282,33 @@
     "spentLabel": "dépensé",
     "edit": "Modifier",
     "set": "Définir"
+  },
+  "recurring": {
+    "title": "Revenus et dépenses fixes",
+    "newTitle": "Nouvel élément fixe",
+    "editTitle": "Modifier l'élément fixe",
+    "frequency": "Fréquence",
+    "frequencyMonthly": "Mensuel",
+    "frequencyQuarterly": "Trimestriel",
+    "frequencyYearly": "Annuel",
+    "startDate": "Débute le",
+    "endDate": "Se termine le (optionnel)",
+    "noEndDate": "Pas de date de fin",
+    "setEndDate": "Définir une date de fin",
+    "active": "Actif",
+    "emptyState": "Aucun revenu ou dépense fixe configuré.",
+    "emptyHint": "Ajoutez des éléments récurrents comme le loyer ou le salaire pour ne les confirmer qu’une fois par mois.",
+    "addButton": "+ Nouvel élément fixe",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "deleteTitle": "Supprimer l'élément fixe",
+    "deleteConfirm": "Voulez-vous vraiment supprimer « {{description}} » ? Seule la règle récurrente est supprimée, pas les transactions déjà créées.",
+    "pendingTitle": "Éléments fixes de ce mois-ci",
+    "pendingHint": "Approuvez pour les ajouter comme transactions, ou ignorez pour ce mois-ci.",
+    "approve": "Approuver",
+    "reject": "Ignorer",
+    "perMonth": "/mois",
+    "perQuarter": "/trimestre",
+    "perYear": "/an"
   }
 }
