@@ -143,7 +143,7 @@
     "monthlyContribution": "Versement mensuel (CHF)",
     "annualReturn": "Rendement annuel (%)",
     "period": "Période (années)",
-    "formHint": "La simulation additionne Patrimoine initial + Montant investi comme point de départ : {{value}}.",
+    "formHint": "C'est le point de départ — aujourd'hui, mois 0 — avant tout rendement ou apport : {{value}}.",
     "evolution": "Évolution",
     "month": "Mois",
     "year": "Année",
@@ -156,7 +156,16 @@
     "estimatedWorthAfter": "Patrimoine estimé après {{months}} mois",
     "goalMonthlyContribution": "Apport mensuel cible : {{value}}",
     "realizedMonthlyAverage": "Moyenne mensuelle réalisée : {{value}}",
-    "noRealizedData": "Pas encore assez de mois enregistrés pour calculer la moyenne réalisée."
+    "noRealizedData": "Pas encore assez de mois enregistrés pour calculer la moyenne réalisée.",
+    "todayNetWorth": "Patrimoine aujourd'hui",
+    "todayNetWorthHint": "Patrimoine initial saisi + tout ce qui a déjà été versé dans la catégorie Investissement jusqu'à présent.",
+    "resultHorizon": "dans {{months}} mois · {{date}}",
+    "curveHistory": "Historique",
+    "forecastGoal": "Prévision · Objectif",
+    "forecastRealized": "Prévision · Réalisé",
+    "todayMarker": "Aujourd'hui",
+    "chartCaption": "Jusqu'à « Aujourd'hui », c'est reconstruit à partir de votre épargne réelle ; ensuite, les deux lignes sont des prévisions.",
+    "chartCaptionNoHistory": "Pas encore assez de mois enregistrés pour afficher l'historique — les lignes ci-dessous ne sont que des prévisions, à partir d'aujourd'hui."
   },
   "addTransaction": {
     "newTitle": "Nouvelle transaction",

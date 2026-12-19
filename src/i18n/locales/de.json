@@ -143,7 +143,7 @@
     "monthlyContribution": "Monatlicher Beitrag (CHF)",
     "annualReturn": "Jährliche Rendite (%)",
     "period": "Zeitraum (Jahre)",
-    "formHint": "Die Simulation addiert Anfangsvermögen + Investierter Betrag als Ausgangspunkt: {{value}}.",
+    "formHint": "Das ist der Startpunkt — heute, Monat 0 — bevor Rendite oder Beiträge angewendet werden: {{value}}.",
     "evolution": "Entwicklung",
     "month": "Monat",
     "year": "Jahr",
@@ -156,7 +156,16 @@
     "estimatedWorthAfter": "Geschätztes Vermögen nach {{months}} Monaten",
     "goalMonthlyContribution": "Monatlicher Zielbeitrag: {{value}}",
     "realizedMonthlyAverage": "Tatsächlicher Monatsdurchschnitt: {{value}}",
-    "noRealizedData": "Noch nicht genug erfasste Monate für den tatsächlichen Durchschnitt."
+    "noRealizedData": "Noch nicht genug erfasste Monate für den tatsächlichen Durchschnitt.",
+    "todayNetWorth": "Vermögen heute",
+    "todayNetWorthHint": "Eingegebenes Anfangsvermögen + alles, was bisher in die Kategorie Investition eingezahlt wurde.",
+    "resultHorizon": "in {{months}} Monaten · {{date}}",
+    "curveHistory": "Verlauf",
+    "forecastGoal": "Prognose · Ziel",
+    "forecastRealized": "Prognose · Tatsächlich",
+    "todayMarker": "Heute",
+    "chartCaption": "Bis \"Heute\" ist aus deinem tatsächlichen Sparverhalten rekonstruiert; danach sind beide Linien Prognosen.",
+    "chartCaptionNoHistory": "Noch nicht genug erfasste Monate, um den Verlauf zu zeigen — die Linien unten sind reine Prognosen ab heute."
   },
   "addTransaction": {
     "newTitle": "Neue Transaktion",

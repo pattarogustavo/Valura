@@ -10,8 +10,11 @@ export interface LineChartPoint {
 export interface LineChartSeries {
   label: string;
   color: string;
-  /** One value per label — same length and order as the chart's `labels`. */
-  values: number[];
+  /** One value per label — same length and order as the chart's `labels`.
+   *  Use `null` for a label where this series has no data (e.g. a forecast
+   *  series over the history portion of a combined chart): no dot is drawn
+   *  there, and no segment is drawn to/from a null neighbor. */
+  values: (number | null)[];
 }
 
 interface LineChartProps {
@@ -27,6 +30,11 @@ interface LineChartProps {
   minPointSpacing?: number;
   axisLabelColor?: string;
   gridColor?: string;
+  /** Index of a label to mark with a vertical reference line (e.g. "today"),
+   *  separating a historical portion of the chart from a forecast portion. */
+  markerIndex?: number;
+  markerLabel?: string;
+  markerColor?: string;
 }
 
 const DOT_RADIUS = 4;
@@ -71,6 +79,9 @@ export function LineChart({
   minPointSpacing = 44,
   axisLabelColor = theme.textTer,
   gridColor = 'rgba(0,0,0,0.08)',
+  markerIndex,
+  markerLabel,
+  markerColor = theme.textTer,
 }: LineChartProps) {
   const [measuredWidth, setMeasuredWidth] = useState(0);
 
@@ -88,7 +99,7 @@ export function LineChart({
   const chartH = height;
   const padding = 16;
 
-  const allValues = series.flatMap(s => s.values);
+  const allValues = series.flatMap(s => s.values).filter((v): v is number => v !== null);
   const rawMax = Math.max(...allValues, 0);
   const rawMin = Math.min(...allValues, 0);
   const step = niceStep((rawMax - Math.min(0, rawMin)) / 4);
@@ -102,7 +113,7 @@ export function LineChart({
 
   const seriesPoints = series.map(s => ({
     ...s,
-    points: s.values.map((v, i) => ({ x: xFor(i), y: yFor(v), value: v })),
+    points: s.values.map((v, i) => (v === null ? null : { x: xFor(i), y: yFor(v), value: v })),
   }));
 
   const labelStep = Math.max(1, Math.ceil(labels.length / 8));
@@ -124,8 +135,27 @@ export function LineChart({
           );
         })}
 
+        {/* "Today" / history-vs-forecast reference line */}
+        {markerIndex !== undefined && markerIndex >= 0 && markerIndex < labels.length && (
+          <>
+            <View
+              style={{
+                position: 'absolute', left: xFor(markerIndex), top: 0,
+                width: StyleSheet.hairlineWidth * 2, height: chartH,
+                backgroundColor: markerColor, opacity: 0.5,
+              }}
+            />
+            {markerLabel && (
+              <View style={{ position: 'absolute', left: xFor(markerIndex) + 4, top: 2 }}>
+                <Text style={[s.markerLabel, { color: markerColor }]}>{markerLabel}</Text>
+              </View>
+            )}
+          </>
+        )}
+
         {seriesPoints.map(s => s.points.slice(1).map((p2, i) => {
           const p1 = s.points[i];
+          if (p1 === null || p2 === null) return null;
           const dx = p2.x - p1.x;
           const dy = p2.y - p1.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
@@ -149,7 +179,7 @@ export function LineChart({
           );
         }))}
 
-        {seriesPoints.map(s => s.points.map((p, i) => (
+        {seriesPoints.map(s => s.points.map((p, i) => p === null ? null : (
           <View
             key={`${s.label}-dot-${i}`}
             style={{
@@ -228,4 +258,5 @@ const s = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   legendText: { fontSize: 11, fontWeight: '600' },
+  markerLabel: { fontSize: 9, fontWeight: '700' },
 });
