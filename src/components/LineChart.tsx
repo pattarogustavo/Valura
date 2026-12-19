@@ -224,7 +224,7 @@ export function LineChart({
 const s = StyleSheet.create({
   axisLabel: { fontSize: 9, marginTop: 4 },
   yAxisLabel: { position: 'absolute', fontSize: 10, fontWeight: '600', right: 8 },
-  legendRow: { flexDirection: 'row', gap: 14, marginBottom: 10, paddingLeft: Y_AXIS_WIDTH },
+  legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 10, paddingLeft: Y_AXIS_WIDTH },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
   legendText: { fontSize: 11, fontWeight: '600' },

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import { View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -12,8 +12,12 @@ import { theme, getMonthsFull, getMonthsShort } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
 import { amountChf } from '../../../src/lib/fx';
 import { MonthSelector } from '../../../src/components/MonthSelector';
+import { LineChart } from '../../../src/components/LineChart';
 import { EyeIcon, EyeOffIcon } from '../../../src/components/Icons';
 import type { Transaction } from '../../../src/types';
+
+const MAX_MONTHLY_CATEGORIES = 8;
+const DEFAULT_MONTHS_BACK = 6;
 
 const now = new Date();
 const CURRENT_YEAR = now.getFullYear();
@@ -47,6 +51,47 @@ function useYtdTransactions(userId: string) {
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   return { transactions, loading, refresh: load };
+}
+
+interface MonthlyCategorySpend {
+  periods: string[]; // 'YYYY-MM', oldest first
+  byCat: Map<string, number[]>; // cat_id -> one CHF total per period
+}
+
+/** Buckets every expense transaction into (calendar month x category),
+ *  covering the last `monthsBack` months (current month included). */
+function useMonthlyCategorySpend(userId: string, monthsBack: number) {
+  const [data, setData] = useState<MonthlyCategorySpend | null>(null);
+
+  const load = useCallback(async () => {
+    if (!userId) return;
+    const res = await TxRepo.getAllTransactions(userId);
+
+    const base = new Date();
+    const periods: string[] = [];
+    for (let i = monthsBack - 1; i >= 0; i--) {
+      const d = new Date(base.getFullYear(), base.getMonth() - i, 1);
+      periods.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+    const periodIndex = new Map(periods.map((p, i) => [p, i]));
+
+    const byCat = new Map<string, number[]>();
+    if (res.ok) {
+      for (const tx of res.data) {
+        if (tx.type !== 'expense') continue;
+        const idx = periodIndex.get(tx.date.slice(0, 7));
+        if (idx === undefined) continue;
+        if (!byCat.has(tx.cat_id)) byCat.set(tx.cat_id, new Array(periods.length).fill(0));
+        byCat.get(tx.cat_id)![idx] += amountChf(tx);
+      }
+    }
+    setData({ periods, byCat });
+  }, [userId, monthsBack]);
+
+  useEffect(() => { load(); }, [load]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  return { data, refresh: load };
 }
 
 type InsightSeverity = 'warning' | 'caution' | 'positive';
@@ -95,15 +140,19 @@ export default function AnaliseScreen() {
   const { hidden, toggle, formatAmount } = usePrivacy();
   const insets = useSafeAreaInsets();
   const userId = user?.id ?? '';
+  const profile = user?.profile;
 
   const [mode, setMode] = useState<ViewMode>('month');
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
+  const [monthsBackInput, setMonthsBackInput] = useState(String(DEFAULT_MONTHS_BACK));
+  const monthsBack = Math.max(2, Math.min(24, parseInt(monthsBackInput, 10) || DEFAULT_MONTHS_BACK));
 
   const { transactions: monthTransactions, loading: txLoading, refresh: refreshTx } = useTransactions({ userId, year: viewYear, month: viewMonth });
   const { transactions: ytdTransactions, loading: ytdLoading, refresh: refreshYtd } = useYtdTransactions(userId);
   const { categories, loading: catLoading, refresh: refreshCategories } = useCategories(userId);
   const { goals: budget, loading: budLoading, refresh: refreshBudget } = useGoals(userId);
+  const { data: monthlySpend, refresh: refreshMonthlySpend } = useMonthlyCategorySpend(userId, monthsBack);
 
   useFocusEffect(
     useCallback(() => {
@@ -112,7 +161,8 @@ export default function AnaliseScreen() {
       refreshYtd();
       refreshCategories();
       refreshBudget();
-    }, [userId, refreshTx, refreshYtd, refreshCategories, refreshBudget])
+      refreshMonthlySpend();
+    }, [userId, refreshTx, refreshYtd, refreshCategories, refreshBudget, refreshMonthlySpend])
   );
 
   const transactions = mode === 'month' ? monthTransactions : ytdTransactions;
@@ -158,6 +208,38 @@ export default function AnaliseScreen() {
     () => buildInsights(t, byCategory, totalIncome, totalExpense),
     [t, byCategory, totalIncome, totalExpense]
   );
+
+  // Goal totals — computed from every category with a goal, independent of
+  // whether it had any transactions this period (unlike byCategory above).
+  const totalGoalIncome = (profile?.income_goal ?? 0) * goalMultiplier;
+  const totalGoalExpense = useMemo(
+    () => categories.filter(c => c.type === 'expense').reduce((s, c) => s + (budget[c.slug] ?? 0), 0) * goalMultiplier,
+    [categories, budget, goalMultiplier]
+  );
+  const totalGoalBalance = totalGoalIncome - totalGoalExpense;
+  const totalBalance = totalIncome - totalExpense;
+
+  const monthlyChart = useMemo(() => {
+    if (!monthlySpend) return null;
+    const labels = monthlySpend.periods.map(p => {
+      const [y, m] = p.split('-').map(Number);
+      return `${getMonthsShort()[m - 1]}/${String(y).slice(2)}`;
+    });
+    const entries = Array.from(monthlySpend.byCat.entries())
+      .map(([catId, values]) => ({ catId, values, total: values.reduce((a, b) => a + b, 0) }))
+      .filter(e => e.total > 0)
+      .sort((a, b) => b.total - a.total);
+    const top = entries.slice(0, MAX_MONTHLY_CATEGORIES);
+    const series = top.map(e => {
+      const cat = categories.find(c => c.slug === e.catId);
+      return {
+        label: cat ? categoryLabel(t, cat) : e.catId,
+        color: cat?.color ?? theme.gold,
+        values: e.values,
+      };
+    });
+    return { labels, series, truncated: entries.length > MAX_MONTHLY_CATEGORIES };
+  }, [monthlySpend, categories, t]);
 
   if (!user || loading) {
     return (
@@ -208,15 +290,33 @@ export default function AnaliseScreen() {
         )}
       </View>
 
-      <View style={s.kpiRow}>
-        <View style={s.kpiCard}>
-          <Text style={s.kpiLabel}>{t('analysis.income')}</Text>
-          <Text style={[s.kpiValue, { color: theme.income }]}>{formatAmount(totalIncome, 0)}</Text>
-        </View>
-        <View style={s.kpiCard}>
-          <Text style={s.kpiLabel}>{t('analysis.expenses')}</Text>
-          <Text style={[s.kpiValue, { color: theme.expense }]}>{formatAmount(totalExpense, 0)}</Text>
-        </View>
+      <View style={s.goalCard}>
+        <Text style={s.goalCardTitle}>{t('analysis.vsGoalTitle')}</Text>
+        <GoalRow
+          label={t('analysis.income')}
+          actual={totalIncome}
+          goal={totalGoalIncome}
+          higherIsBetter
+          formatAmount={formatAmount}
+          t={t}
+        />
+        <GoalRow
+          label={t('analysis.expenses')}
+          actual={totalExpense}
+          goal={totalGoalExpense}
+          higherIsBetter={false}
+          formatAmount={formatAmount}
+          t={t}
+        />
+        <GoalRow
+          label={t('analysis.balance')}
+          actual={totalBalance}
+          goal={totalGoalBalance}
+          higherIsBetter
+          formatAmount={formatAmount}
+          t={t}
+          isLast
+        />
       </View>
 
       <Text style={s.sectionTitle}>{t('analysis.insightsTitle')}</Text>
@@ -280,7 +380,75 @@ export default function AnaliseScreen() {
           })}
         </View>
       )}
+
+      <View style={s.monthlyHeaderRow}>
+        <Text style={[s.sectionTitle, { marginTop: 0, marginBottom: 0 }]}>{t('analysis.monthlyEvolutionTitle')}</Text>
+        <View style={s.monthsField}>
+          <Text style={s.monthsFieldLabel}>{t('analysis.monthsToShow')}</Text>
+          <TextInput
+            style={s.monthsFieldInput}
+            value={monthsBackInput}
+            onChangeText={setMonthsBackInput}
+            keyboardType="number-pad"
+            maxLength={2}
+          />
+        </View>
+      </View>
+
+      {monthlyChart && monthlyChart.truncated && (
+        <Text style={s.monthlyNote}>
+          {t('analysis.topCategoriesNote', { count: MAX_MONTHLY_CATEGORIES })}
+        </Text>
+      )}
+
+      <View style={s.chartBox}>
+        {!monthlyChart || monthlyChart.series.length === 0 ? (
+          <Text style={s.emptyText}>{t('analysis.noMonthlyData')}</Text>
+        ) : (
+          <LineChart
+            labels={monthlyChart.labels}
+            series={monthlyChart.series}
+            height={200}
+            dotBorderColor={theme.white}
+            scrollable
+            minPointSpacing={48}
+            axisLabelColor="#94A3B8"
+            gridColor="rgba(11,18,32,0.08)"
+          />
+        )}
+      </View>
     </ScrollView>
+  );
+}
+
+function GoalRow({
+  label, actual, goal, higherIsBetter, formatAmount, t, isLast,
+}: {
+  label: string;
+  actual: number;
+  goal: number;
+  higherIsBetter: boolean;
+  formatAmount: (n: number, decimals?: number) => string;
+  t: any;
+  isLast?: boolean;
+}) {
+  const hasGoal = goal !== 0;
+  const met = !hasGoal ? null : (higherIsBetter ? actual >= goal : actual <= goal);
+  const color = met === null ? theme.textSec : met ? theme.income : theme.danger;
+  const pct = hasGoal ? Math.round((actual / goal) * 100) : null;
+
+  return (
+    <View style={[s.goalRow, !isLast && s.goalRowDivider]}>
+      <Text style={s.goalRowLabel}>{label}</Text>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Text style={[s.goalRowValue, { color }]}>{formatAmount(actual, 0)}</Text>
+        {hasGoal && (
+          <Text style={s.goalRowSub}>
+            {formatAmount(goal, 0)} {t('analysis.ofGoal')} · <Text style={{ color, fontWeight: '700' }}>{pct}%</Text>
+          </Text>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -307,13 +475,16 @@ const s = StyleSheet.create({
   modeBtnTextActive: { color: theme.bg },
   monthRow: {},
   ytdRangeText: { fontSize: 13, color: theme.textSec, fontWeight: '600', marginHorizontal: 20 },
-  kpiRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginBottom: 8 },
-  kpiCard: {
-    flex: 1, backgroundColor: theme.surface, borderRadius: 14, padding: 14,
-    borderWidth: 1, borderColor: theme.border,
+  goalCard: {
+    marginHorizontal: 16, marginBottom: 8, backgroundColor: theme.surface, borderRadius: 14,
+    borderWidth: 1, borderColor: theme.border, padding: 16,
   },
-  kpiLabel: { fontSize: 10, color: theme.textSec, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 },
-  kpiValue: { fontSize: 18, fontWeight: '800' },
+  goalCardTitle: { fontSize: 13, fontWeight: '700', color: theme.white, marginBottom: 10 },
+  goalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8 },
+  goalRowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border },
+  goalRowLabel: { fontSize: 12, color: theme.textSec, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4 },
+  goalRowValue: { fontSize: 16, fontWeight: '800' },
+  goalRowSub: { fontSize: 11, color: theme.textSec, marginTop: 2 },
   sectionTitle: {
     fontSize: 15, fontWeight: '700', color: theme.white,
     marginHorizontal: 16, marginTop: 16, marginBottom: 10, letterSpacing: -0.2,
@@ -343,4 +514,20 @@ const s = StyleSheet.create({
   budgetBadgeOver: { backgroundColor: 'rgba(248,113,113,0.15)' },
   budgetBadgeText: { fontSize: 10, fontWeight: '700', color: theme.gold },
   budgetBadgeTextOver: { color: theme.danger },
+  monthlyHeaderRow: {
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
+    marginHorizontal: 16, marginTop: 20, marginBottom: 8,
+  },
+  monthsField: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  monthsFieldLabel: { fontSize: 12, color: theme.textSec, fontWeight: '600' },
+  monthsFieldInput: {
+    width: 44, borderWidth: 1, borderColor: theme.border, borderRadius: 8,
+    paddingHorizontal: 6, paddingVertical: 6, fontSize: 13, textAlign: 'center',
+    color: theme.inputText, backgroundColor: theme.inputBg,
+  },
+  monthlyNote: { fontSize: 11, color: theme.textSec, marginHorizontal: 16, marginBottom: 8 },
+  chartBox: {
+    marginHorizontal: 16, backgroundColor: theme.white, borderRadius: 14,
+    padding: 16, minHeight: 80, alignItems: 'center', justifyContent: 'center',
+  },
 });

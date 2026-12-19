@@ -112,7 +112,14 @@
     "tipNearBudget": "Achtung: {{category}} liegt bereits bei {{pct}}% des Ziels.",
     "tipOverspending": "Deine Ausgaben waren in diesem Zeitraum höher als dein Einkommen.",
     "tipDominantCategory": "{{category}} macht {{pct}}% deiner Ausgaben in diesem Zeitraum aus.",
-    "tipGoodSavings": "Du hast {{pct}}% deines Einkommens in diesem Zeitraum gespart. Weiter so!"
+    "tipGoodSavings": "Du hast {{pct}}% deines Einkommens in diesem Zeitraum gespart. Weiter so!",
+    "vsGoalTitle": "Ihr Stand im Vergleich zum Ziel",
+    "balance": "SALDO",
+    "ofGoal": "des Ziels",
+    "monthlyEvolutionTitle": "Monatliche Ausgaben nach Kategorie",
+    "monthsToShow": "Monate",
+    "topCategoriesNote": "Zeigt die {{count}} Kategorien mit den höchsten Ausgaben in diesem Zeitraum.",
+    "noMonthlyData": "Noch nicht genug Daten für dieses Diagramm."
   },
   "budget": {
     "title": "Budget",

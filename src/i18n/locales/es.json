@@ -112,7 +112,14 @@
     "tipNearBudget": "Atención: {{category}} ya está en {{pct}}% de la meta.",
     "tipOverspending": "Tus gastos superaron tus ingresos en este período.",
     "tipDominantCategory": "{{category}} concentra el {{pct}}% de tus gastos en este período.",
-    "tipGoodSavings": "Ahorraste el {{pct}}% de tus ingresos en este período. ¡Sigue así!"
+    "tipGoodSavings": "Ahorraste el {{pct}}% de tus ingresos en este período. ¡Sigue así!",
+    "vsGoalTitle": "Cómo estás respecto a la meta",
+    "balance": "SALDO",
+    "ofGoal": "de la meta",
+    "monthlyEvolutionTitle": "Gasto mensual por categoría",
+    "monthsToShow": "Meses",
+    "topCategoriesNote": "Mostrando las {{count}} categorías de mayor gasto en este período.",
+    "noMonthlyData": "Aún no hay suficientes datos para este gráfico."
   },
   "budget": {
     "title": "Presupuesto",

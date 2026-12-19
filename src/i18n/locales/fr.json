@@ -112,7 +112,14 @@
     "tipNearBudget": "Attention : {{category}} atteint déjà {{pct}}% de l'objectif.",
     "tipOverspending": "Vos dépenses ont dépassé vos revenus sur cette période.",
     "tipDominantCategory": "{{category}} représente {{pct}}% de vos dépenses sur cette période.",
-    "tipGoodSavings": "Vous avez épargné {{pct}}% de vos revenus sur cette période. Continuez ainsi !"
+    "tipGoodSavings": "Vous avez épargné {{pct}}% de vos revenus sur cette période. Continuez ainsi !",
+    "vsGoalTitle": "Votre position par rapport à l'objectif",
+    "balance": "SOLDE",
+    "ofGoal": "de l'objectif",
+    "monthlyEvolutionTitle": "Dépenses mensuelles par catégorie",
+    "monthsToShow": "Mois",
+    "topCategoriesNote": "Affichage des {{count}} catégories avec les dépenses les plus élevées pour cette période.",
+    "noMonthlyData": "Pas encore assez de données pour ce graphique."
   },
   "budget": {
     "title": "Budget",
