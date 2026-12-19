@@ -315,7 +315,10 @@
     "noExpenseCategories": "Nessuna categoria di spesa ancora configurata.",
     "spentLabel": "speso",
     "edit": "Modifica",
-    "set": "Imposta"
+    "set": "Imposta",
+    "periodCaption": "Progresso di {{month}}",
+    "earnedOf": "Guadagnato: {{earned}} di {{total}}",
+    "earnedLabel": "guadagnato"
   },
   "recurring": {
     "title": "Entrate e uscite fisse",

@@ -10,7 +10,7 @@ import { useAuth } from '../../../src/context/AuthContext';
 import { usePrivacy } from '../../../src/context/PrivacyContext';
 import { useTransactions } from '../../../src/hooks/useTransactions';
 import { useGoals, useCategories } from '../../../src/hooks/useBudget';
-import { theme } from '../../../src/theme';
+import { theme, getMonthsFull } from '../../../src/theme';
 import { categoryLabel } from '../../../src/i18n';
 import { amountChf } from '../../../src/lib/fx';
 import { CategoryIcon } from '../../../src/components/CategoryIcon';
@@ -56,12 +56,20 @@ export default function GoalsScreen() {
     return map;
   }, [transactions]);
 
+  const earnedIncome = useMemo(
+    () => transactions.filter(t => t.type === 'income').reduce((s, t) => s + amountChf(t), 0),
+    [transactions]
+  );
+
   const expenseCategories = categories.filter(c => c.type === 'expense');
 
   const totalGoal = Object.values(goals).reduce((s, v) => s + v, 0);
   const totalSpent = Array.from(spentByCategory.values()).reduce((s, v) => s + v, 0);
   const totalPct = totalGoal > 0 ? Math.round((totalSpent / totalGoal) * 100) : 0;
   const incomeGoal = user?.profile?.income_goal ?? 0;
+  const incomePct = incomeGoal > 0 ? Math.round((earnedIncome / incomeGoal) * 100) : 0;
+  const incomeMet = incomeGoal > 0 && earnedIncome >= incomeGoal;
+  const currentMonthLabel = `${getMonthsFull()[CM]} ${CY}`;
 
   const startEditing = (catId: string) => {
     setEditingId(catId);
@@ -99,7 +107,10 @@ export default function GoalsScreen() {
     <ScrollView style={s.scroll} contentContainerStyle={{ paddingBottom: 120 }}>
       <View style={[s.header, { paddingTop: insets.top + 16 }]}>
         <View style={s.titleRow}>
-          <Text style={s.title}>{t('goals.title')}</Text>
+          <View>
+            <Text style={s.title}>{t('goals.title')}</Text>
+            <Text style={s.periodCaption}>{t('goals.periodCaption', { month: currentMonthLabel })}</Text>
+          </View>
           <TouchableOpacity style={s.eyeBtn} onPress={toggle}>
             {hidden
               ? <EyeOffIcon size={16} color={theme.gold} />
@@ -108,52 +119,77 @@ export default function GoalsScreen() {
         </View>
       </View>
 
-      <View style={s.incomeCard}>
-        <View style={{ flex: 1 }}>
-          <Text style={s.summaryLabel}>{t('goals.incomeGoal')}</Text>
-          <Text style={s.incomeHint}>{t('goals.incomeGoalHint')}</Text>
-        </View>
-        {editingIncome ? (
-          <TextInput
-            style={s.input}
-            value={incomeDraft}
-            onChangeText={setIncomeDraft}
-            keyboardType="decimal-pad"
-            autoFocus
-            onBlur={commitIncome}
-            onSubmitEditing={commitIncome}
-            placeholder="0"
-            placeholderTextColor={theme.textTer}
-          />
-        ) : (
-          <TouchableOpacity onPress={startEditingIncome}>
-            <Text style={s.incomeValue}>{formatAmount(incomeGoal, 0)}</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-
-      <View style={s.summaryCard}>
-        <View style={s.summaryTopRow}>
-          <Text style={s.summaryLabel}>{t('goals.totalBudgeted')}</Text>
-          {totalGoal > 0 && (
-            <Text style={[s.summaryPct, totalPct > 100 && s.summaryPctOver]}>{totalPct}%</Text>
+      <View style={{ gap: 8, marginBottom: 8 }}>
+        <View style={s.summaryCard}>
+          <View style={s.summaryTopRow}>
+            <Text style={s.summaryLabel}>{t('goals.incomeGoal')}</Text>
+            {incomeGoal > 0 && (
+              <Text style={[s.summaryPct, incomeMet && s.summaryPctGood]}>{incomePct}%</Text>
+            )}
+          </View>
+          {editingIncome ? (
+            <TextInput
+              style={s.input}
+              value={incomeDraft}
+              onChangeText={setIncomeDraft}
+              keyboardType="decimal-pad"
+              autoFocus
+              onBlur={commitIncome}
+              onSubmitEditing={commitIncome}
+              placeholder="0"
+              placeholderTextColor={theme.textTer}
+            />
+          ) : (
+            <Text style={s.summaryValue}>{formatAmount(incomeGoal, 0)}</Text>
           )}
+          <View style={s.barTrack}>
+            <View
+              style={[
+                s.barFill,
+                {
+                  width: `${incomeGoal > 0 ? Math.min(100, incomePct) : 0}%`,
+                  backgroundColor: incomeMet ? theme.income : theme.gold,
+                },
+              ]}
+            />
+          </View>
+          <View style={s.summaryBottomRow}>
+            <Text style={[s.summaryHint, { marginTop: 0, flex: 1 }]}>
+              {incomeGoal > 0
+                ? t('goals.earnedOf', { earned: formatAmount(earnedIncome, 0), total: formatAmount(incomeGoal, 0) })
+                : `${formatAmount(earnedIncome, 0)} ${t('goals.earnedLabel')}`}
+            </Text>
+            {!editingIncome && (
+              <TouchableOpacity onPress={startEditingIncome}>
+                <Text style={s.editLink}>{incomeGoal > 0 ? t('goals.edit') : t('goals.set')}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-        <Text style={s.summaryValue}>{formatAmount(totalGoal, 0)}</Text>
-        <View style={s.barTrack}>
-          <View
-            style={[
-              s.barFill,
-              {
-                width: `${totalGoal > 0 ? Math.min(100, (totalSpent / totalGoal) * 100) : 0}%`,
-                backgroundColor: totalSpent > totalGoal && totalGoal > 0 ? theme.danger : theme.gold,
-              },
-            ]}
-          />
+
+        <View style={s.summaryCard}>
+          <View style={s.summaryTopRow}>
+            <Text style={s.summaryLabel}>{t('goals.totalBudgeted')}</Text>
+            {totalGoal > 0 && (
+              <Text style={[s.summaryPct, totalPct > 100 && s.summaryPctOver]}>{totalPct}%</Text>
+            )}
+          </View>
+          <Text style={s.summaryValue}>{formatAmount(totalGoal, 0)}</Text>
+          <View style={s.barTrack}>
+            <View
+              style={[
+                s.barFill,
+                {
+                  width: `${totalGoal > 0 ? Math.min(100, (totalSpent / totalGoal) * 100) : 0}%`,
+                  backgroundColor: totalSpent > totalGoal && totalGoal > 0 ? theme.danger : theme.gold,
+                },
+              ]}
+            />
+          </View>
+          <Text style={s.summaryHint}>
+            {t('goals.spentOf', { spent: formatAmount(totalSpent, 0), total: formatAmount(totalGoal, 0) })}
+          </Text>
         </View>
-        <Text style={s.summaryHint}>
-          {t('goals.spentOf', { spent: formatAmount(totalSpent, 0), total: formatAmount(totalGoal, 0) })}
-        </Text>
       </View>
 
       <Text style={s.sectionTitle}>{t('goals.categoryGoals')}</Text>
@@ -244,13 +280,7 @@ const s = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   eyeBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: theme.surface, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 28, fontWeight: '800', color: theme.white, letterSpacing: -0.5 },
-  incomeCard: {
-    marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 14,
-    borderWidth: 1, borderColor: theme.border, padding: 16, marginBottom: 12,
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-  },
-  incomeHint: { fontSize: 11, color: theme.textTer, marginTop: 2 },
-  incomeValue: { fontSize: 17, fontWeight: '800', color: theme.income },
+  periodCaption: { fontSize: 13, color: theme.textSec, marginTop: 2 },
   summaryCard: {
     marginHorizontal: 16, backgroundColor: theme.surface, borderRadius: 14,
     borderWidth: 1, borderColor: theme.border, padding: 16, marginBottom: 8,
@@ -260,7 +290,9 @@ const s = StyleSheet.create({
   summaryValue: { fontSize: 24, fontWeight: '800', color: theme.white, marginBottom: 12 },
   summaryPct: { fontSize: 15, fontWeight: '800', color: theme.gold },
   summaryPctOver: { color: theme.danger },
+  summaryPctGood: { color: theme.income },
   summaryHint: { fontSize: 12, color: theme.textSec, marginTop: 8 },
+  summaryBottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   barTrack: { height: 6, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 3, overflow: 'hidden' },
   barFill: { height: 6, borderRadius: 3 },
   sectionTitle: {

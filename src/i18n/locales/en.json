@@ -315,7 +315,10 @@
     "noExpenseCategories": "No expense categories set up yet.",
     "spentLabel": "spent",
     "edit": "Edit",
-    "set": "Set"
+    "set": "Set",
+    "periodCaption": "{{month}} progress",
+    "earnedOf": "Earned: {{earned}} of {{total}}",
+    "earnedLabel": "earned"
   },
   "recurring": {
     "title": "Fixed income & expenses",

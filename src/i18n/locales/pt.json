@@ -315,7 +315,10 @@
     "noExpenseCategories": "Nenhuma categoria de despesa cadastrada ainda.",
     "spentLabel": "gasto",
     "edit": "Editar",
-    "set": "Definir"
+    "set": "Definir",
+    "periodCaption": "Progresso de {{month}}",
+    "earnedOf": "Ganho: {{earned}} de {{total}}",
+    "earnedLabel": "ganho"
   },
   "recurring": {
     "title": "Receitas e despesas fixas",

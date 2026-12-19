@@ -315,7 +315,10 @@
     "noExpenseCategories": "Aún no hay categorías de gasto configuradas.",
     "spentLabel": "gastado",
     "edit": "Editar",
-    "set": "Definir"
+    "set": "Definir",
+    "periodCaption": "Progreso de {{month}}",
+    "earnedOf": "Ganado: {{earned}} de {{total}}",
+    "earnedLabel": "ganado"
   },
   "recurring": {
     "title": "Ingresos y gastos fijos",

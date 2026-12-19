@@ -315,7 +315,10 @@
     "noExpenseCategories": "Aucune catégorie de dépense configurée pour l'instant.",
     "spentLabel": "dépensé",
     "edit": "Modifier",
-    "set": "Définir"
+    "set": "Définir",
+    "periodCaption": "Progression de {{month}}",
+    "earnedOf": "Gagné : {{earned}} sur {{total}}",
+    "earnedLabel": "gagné"
   },
   "recurring": {
     "title": "Revenus et dépenses fixes",

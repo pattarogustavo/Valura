@@ -315,7 +315,10 @@
     "noExpenseCategories": "Noch keine Ausgabenkategorien eingerichtet.",
     "spentLabel": "ausgegeben",
     "edit": "Bearbeiten",
-    "set": "Festlegen"
+    "set": "Festlegen",
+    "periodCaption": "Fortschritt für {{month}}",
+    "earnedOf": "Verdient: {{earned}} von {{total}}",
+    "earnedLabel": "verdient"
   },
   "recurring": {
     "title": "Feste Einnahmen & Ausgaben",
