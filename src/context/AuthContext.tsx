@@ -49,7 +49,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!mounted) return;
 
       if (session) {
-        const user = await AuthService.getCurrentUser();
+        // `session` already came from local storage, so even if the
+        // network calls inside getCurrentUser() hang or fail (e.g. right
+        // after resuming from the background), we can still get the user
+        // into the app with a minimal profile instead of spinning forever.
+        const user = await AuthService.getCurrentUser(session);
         if (mounted) setUser(user);
       } else {
         if (mounted) setUser(null);
@@ -63,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       async (event, session) => {
         if (!mounted) return;
         if (session) {
-          const user = await AuthService.getCurrentUser();
+          const user = await AuthService.getCurrentUser(session);
           if (mounted) setUser(user);
         } else {
           if (mounted) setUser(null);
@@ -116,7 +120,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const user = await AuthService.getCurrentUser();
+    // Pass the local session as a fallback so a hung/failed network call
+    // degrades to "keep the signed-in user with a stale profile" instead
+    // of wiping them out to null (which would bounce back to the login
+    // screen even though they're still actually signed in).
+    const session = await AuthService.getSession();
+    const user = await AuthService.getCurrentUser(session);
     setUser(user);
   }, []);
 

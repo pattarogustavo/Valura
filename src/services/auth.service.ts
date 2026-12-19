@@ -1,6 +1,13 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { withTimeout } from '../lib/timeout';
 import type { AuthUser, Result, AuthError, UpdateProfileInput } from '../types';
+
+// How long we'll wait on the network calls that build the full AuthUser
+// (validating the JWT + fetching the profile row) before giving up and
+// falling back to a minimal user built from the already-local session.
+const AUTH_TIMEOUT_MS = 8000;
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
@@ -141,8 +148,30 @@ export async function getSession() {
   return session;
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
-  return buildAuthUser();
+/**
+ * Builds the full AuthUser (validates the JWT against the Auth server,
+ * then fetches the profile row) but never hangs forever: if those network
+ * calls don't answer within AUTH_TIMEOUT_MS — which can happen right as
+ * the app resumes from the background, before the OS has fully
+ * reconnected — this falls back to a minimal user built straight from the
+ * already-local `fallbackSession` (just id/email, profile: null) instead
+ * of leaving the caller stuck awaiting forever.
+ *
+ * This is what was behind the "tap to open, stays loading, never enters"
+ * bug: the root layout gates the whole app behind `loading`, which only
+ * flips once this promise resolves — a single hung fetch here kept the
+ * app on its splash screen until force-quit.
+ */
+export async function getCurrentUser(fallbackSession?: Session | null): Promise<AuthUser | null> {
+  try {
+    return await withTimeout(buildAuthUser(), AUTH_TIMEOUT_MS);
+  } catch {
+    // Timeout or a genuine network error — either way, don't propagate:
+    // an uncaught rejection here would leave the caller's "loading" state
+    // stuck forever, which is the exact bug this function exists to avoid.
+    const su = fallbackSession?.user;
+    return su ? { id: su.id, email: su.email ?? null, profile: null } : null;
+  }
 }
 
 export async function signOut(): Promise<void> {
