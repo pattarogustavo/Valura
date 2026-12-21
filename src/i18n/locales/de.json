@@ -229,7 +229,11 @@
       "grace_period": "Kulanzzeitraum"
     },
     "displayCurrency": "Anzeigewährung",
-    "displayCurrencyHint": "Alle Summen werden in diese Währung umgerechnet angezeigt"
+    "displayCurrencyHint": "Alle Summen werden in diese Währung umgerechnet angezeigt",
+    "subscribe": "Premium abonnieren",
+    "subscribeWithPrice": "Abonnieren — {{price}}/Monat",
+    "subscribeHint": "Entfernt Werbung, solange das Abo aktiv ist.",
+    "subscribeTitle": "Abonnement"
   },
   "subscriptionErrors": {
     "notConfigured": "Käufe sind in dieser App-Version noch nicht verfügbar.",

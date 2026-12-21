@@ -229,7 +229,11 @@
       "grace_period": "Período de gracia"
     },
     "displayCurrency": "Moneda de visualización",
-    "displayCurrencyHint": "Todos los totales se muestran convertidos a esta moneda"
+    "displayCurrencyHint": "Todos los totales se muestran convertidos a esta moneda",
+    "subscribe": "Suscribirse a Premium",
+    "subscribeWithPrice": "Suscribirse — {{price}}/mes",
+    "subscribeHint": "Elimina los anuncios mientras la suscripción esté activa.",
+    "subscribeTitle": "Suscripción"
   },
   "subscriptionErrors": {
     "notConfigured": "Las compras aún no están disponibles en esta versión de la app.",

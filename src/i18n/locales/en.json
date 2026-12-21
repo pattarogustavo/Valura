@@ -229,7 +229,11 @@
       "grace_period": "Grace period"
     },
     "displayCurrency": "Display currency",
-    "displayCurrencyHint": "All totals are shown converted into this currency"
+    "displayCurrencyHint": "All totals are shown converted into this currency",
+    "subscribe": "Subscribe to Premium",
+    "subscribeWithPrice": "Subscribe — {{price}}/month",
+    "subscribeHint": "Removes ads, for as long as your subscription is active.",
+    "subscribeTitle": "Subscribe"
   },
   "subscriptionErrors": {
     "notConfigured": "Purchases aren't available in this version of the app yet.",

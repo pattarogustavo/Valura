@@ -229,7 +229,11 @@
       "grace_period": "Período de carência"
     },
     "displayCurrency": "Moeda de exibição",
-    "displayCurrencyHint": "Todos os totais são mostrados convertidos para essa moeda"
+    "displayCurrencyHint": "Todos os totais são mostrados convertidos para essa moeda",
+    "subscribe": "Assinar Premium",
+    "subscribeWithPrice": "Assinar — {{price}}/mês",
+    "subscribeHint": "Remove os anúncios enquanto a assinatura estiver ativa.",
+    "subscribeTitle": "Assinatura"
   },
   "subscriptionErrors": {
     "notConfigured": "Compras ainda não estão disponíveis nesta versão do app.",

@@ -229,7 +229,11 @@
       "grace_period": "Periodo di tolleranza"
     },
     "displayCurrency": "Valuta di visualizzazione",
-    "displayCurrencyHint": "Tutti i totali sono mostrati convertiti in questa valuta"
+    "displayCurrencyHint": "Tutti i totali sono mostrati convertiti in questa valuta",
+    "subscribe": "Abbonati a Premium",
+    "subscribeWithPrice": "Abbonati — {{price}}/mese",
+    "subscribeHint": "Rimuove gli annunci finché l’abbonamento è attivo.",
+    "subscribeTitle": "Abbonamento"
   },
   "subscriptionErrors": {
     "notConfigured": "Gli acquisti non sono ancora disponibili in questa versione dell'app.",

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, ScrollView, StyleSheet, TouchableOpacity,
   TextInput, Alert, ActivityIndicator, Linking, Platform,
@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../src/context/AuthContext';
 import { useCurrency } from '../../src/context/CurrencyContext';
+import type { PurchasesPackage } from 'react-native-purchases';
 import { useSubscription } from '../../src/hooks/useSubscription';
 import * as SubscriptionService from '../../src/services/subscription.service';
 import { theme } from '../../src/theme';
@@ -32,7 +33,14 @@ export default function ConfiguracoesScreen() {
   const { user, signOut, updatePassword, deleteAccount } = useAuth();
   const { displayCurrency, setDisplayCurrency } = useCurrency();
   const [pickingCurrency, setPickingCurrency] = useState(false);
-  const { subscription, loading: subLoading, hasPremiumAccess } = useSubscription(user?.id ?? '');
+  const { subscription, loading: subLoading, hasPremiumAccess, refresh: refreshSub } = useSubscription(user?.id ?? '');
+  const [offeringPkg, setOfferingPkg] = useState<PurchasesPackage | null>(null);
+  const [subscribing, setSubscribing] = useState(false);
+
+  useEffect(() => {
+    if (hasPremiumAccess) return;
+    SubscriptionService.getOfferingPackage().then(setOfferingPkg);
+  }, [hasPremiumAccess]);
 
   const STATUS_LABEL: Record<string, string> = {
     none: t('settings.statuses.none'),
@@ -82,6 +90,17 @@ export default function ConfiguracoesScreen() {
     setNewPassword('');
     setConfirmPassword('');
     setTimeout(() => { setChangingPw(false); setPwSuccess(false); }, 1500);
+  };
+
+  const handleSubscribe = async () => {
+    setSubscribing(true);
+    const res = await SubscriptionService.startPurchase(offeringPkg?.product.identifier);
+    setSubscribing(false);
+    if (!res.ok) {
+      if (res.error) Alert.alert(t('settings.subscribeTitle'), res.error);
+      return;
+    }
+    refreshSub();
   };
 
   const handleRestorePurchases = async () => {
@@ -166,6 +185,27 @@ export default function ConfiguracoesScreen() {
                 </Text>
                 <Text style={s.subValue}>{formatDate(subscription.expires_at, LOCALE_TAG_BY_LANGUAGE[currentLanguage])}</Text>
               </View>
+            )}
+
+            {!hasPremiumAccess && (
+              <>
+                <TouchableOpacity
+                  style={s.subscribeBtn}
+                  onPress={handleSubscribe}
+                  disabled={subscribing}
+                >
+                  {subscribing ? (
+                    <ActivityIndicator color={theme.bg} />
+                  ) : (
+                    <Text style={s.subscribeBtnText}>
+                      {offeringPkg
+                        ? t('settings.subscribeWithPrice', { price: offeringPkg.product.priceString })
+                        : t('settings.subscribe')}
+                    </Text>
+                  )}
+                </TouchableOpacity>
+                <Text style={s.subscribeHint}>{t('settings.subscribeHint')}</Text>
+              </>
             )}
           </>
         )}
@@ -337,6 +377,12 @@ const s = StyleSheet.create({
   subBadgeActive: { backgroundColor: theme.goldSoft },
   subBadgeText: { fontSize: 12, fontWeight: '700', color: theme.textSec },
   subBadgeTextActive: { color: theme.gold },
+  subscribeBtn: {
+    marginTop: 10, backgroundColor: theme.gold, borderRadius: 10,
+    paddingVertical: 12, alignItems: 'center', justifyContent: 'center',
+  },
+  subscribeBtnText: { fontSize: 14, fontWeight: '800', color: theme.bg },
+  subscribeHint: { fontSize: 11, color: theme.textSec, marginTop: 8, textAlign: 'center' },
   divider: { height: 1, backgroundColor: theme.border, marginVertical: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   rowLabel: { fontSize: 14, fontWeight: '600', color: theme.white },

@@ -229,7 +229,11 @@
       "grace_period": "Période de grâce"
     },
     "displayCurrency": "Devise d'affichage",
-    "displayCurrencyHint": "Tous les totaux sont convertis dans cette devise"
+    "displayCurrencyHint": "Tous les totaux sont convertis dans cette devise",
+    "subscribe": "S’abonner à Premium",
+    "subscribeWithPrice": "S’abonner — {{price}}/mois",
+    "subscribeHint": "Supprime les publicités tant que l’abonnement est actif.",
+    "subscribeTitle": "Abonnement"
   },
   "subscriptionErrors": {
     "notConfigured": "Les achats ne sont pas encore disponibles dans cette version de l'application.",

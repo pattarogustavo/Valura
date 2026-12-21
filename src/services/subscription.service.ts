@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL } from 'react-native-purchases';
+import Purchases, { LOG_LEVEL, type PurchasesPackage } from 'react-native-purchases';
 import * as SubscriptionRepo from '../repositories/subscription.repository';
 import i18n from '../i18n';
 import type { Subscription, SubscriptionStatus } from '../types';
@@ -122,6 +122,23 @@ export function willRenew(subscription: Subscription | null): boolean {
 }
 
 // ─── PURCHASE ACTIONS (talk to RevenueCat directly) ────────────────────────
+
+/**
+ * The first available package in the current offering — e.g. to show its
+ * real price on a "Subscribe" button before the user taps it. Returns
+ * null before configureSDK() has a key, or if RevenueCat has no offering
+ * configured yet (nothing to sell), rather than throwing.
+ */
+export async function getOfferingPackage(): Promise<PurchasesPackage | null> {
+  if (!configured) return null;
+  try {
+    const offerings = await Purchases.getOfferings();
+    return offerings.current?.availablePackages[0] ?? null;
+  } catch (e) {
+    if (__DEV__) console.warn('[SubscriptionService] getOfferingPackage failed:', e);
+    return null;
+  }
+}
 
 export async function startPurchase(productId?: string): Promise<{ ok: boolean; error?: string }> {
   if (!configured) {
